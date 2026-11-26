@@ -1,18 +1,28 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { ChildrenProvider } from '@/contexts/children-context';
+import { RemindersProvider } from '@/contexts/reminders-context';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
+
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+      <ChildrenProvider>
+        <RemindersProvider>
+          <AnimatedSplashOverlay />
+          <Stack screenOptions={{ headerShown: true }}>
+            <Stack.Screen name="(tabs)" options={{ headerTitle: '' }} />
+            <Stack.Screen name="add-child" />
+            <Stack.Screen name="add-reminder" />
+          </Stack>
+        </RemindersProvider>
+      </ChildrenProvider>
     </ThemeProvider>
   );
 }
