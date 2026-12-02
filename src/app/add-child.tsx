@@ -1,4 +1,5 @@
 import { useChildren } from '@/contexts/children-context';
+import { ApiError } from '@/services/api-error';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -15,6 +16,7 @@ export default function AddChildScreen() {
   const [name, setName] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
 
@@ -85,7 +87,13 @@ export default function AddChildScreen() {
       router.back();
     } catch (error) {
       console.error('Error while saving child: ', error);
-      setError('Could not save child. Please try again');
+
+      if (error instanceof ApiError) {
+        setFieldErrors(error.fieldErrors);
+        setError(error.message);
+      } else {
+        setError('Could not save child. Please try again');
+      }
 
     } finally {
       setIsSaving(false);
@@ -97,10 +105,10 @@ export default function AddChildScreen() {
       <Text style={styles.title}>Add your little one 🌷</Text>
 
       <Text style={styles.subtitle}>
-        Let's create a profile for your child.
+        Let’s create a profile for your child.
       </Text>
 
-      <Text style={styles.label}>Child's name</Text>
+      <Text style={styles.label}>Child’s name</Text>
       <TextInput
         style={styles.input}
         placeholder="Enter name"
@@ -109,8 +117,10 @@ export default function AddChildScreen() {
         onChangeText={(text) => {
           setName(text);
           setError('');
+          setFieldErrors(({ name, ...rest }) => rest);
         }}
       />
+      {fieldErrors.name ? <Text style={styles.error}>{fieldErrors.name}</Text> : null}
 
       <Text style={styles.label}>Date of birth</Text>
       <TextInput
@@ -121,8 +131,10 @@ export default function AddChildScreen() {
         onChangeText={(text) => {
           setDateOfBirth(text);
           setError('');
+          setFieldErrors(({ dateOfBirth, ...rest }) => rest);
         }}
       />
+      {fieldErrors.dateOfBirth ? <Text style={styles.error}>{fieldErrors.dateOfBirth}</Text> : null}
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 

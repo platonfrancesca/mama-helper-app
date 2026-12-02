@@ -1,6 +1,6 @@
 import { useChildren } from '@/contexts/children-context';
 import { useReminders } from '@/contexts/reminders-context';
-import DateTimePicker from '@expo/ui/community/datetime-picker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {

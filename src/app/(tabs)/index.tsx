@@ -67,7 +67,7 @@ export default function HomeScreen() {
         </Link>
       </View>
       <Text style={styles.subtitle}>
-        Take a breath. We've got this.
+        Take a breath. We’ve got this.
       </Text>
 
       {/* Welcome card */}
@@ -99,7 +99,7 @@ export default function HomeScreen() {
             Your little ones
           </Text>
           <Text style={styles.cardText}>
-            Add your children's profiles to get started.
+            Add your children’s profiles to get started.
           </Text>
         </View>
       ) : (
@@ -116,7 +116,7 @@ export default function HomeScreen() {
 
       {/* Reminders section */}
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Today's reminders</Text>
+        <Text style={styles.sectionTitle}>Today’s reminders</Text>
 
         <Link href="/add-reminder" asChild>
           <Pressable>
