@@ -1,3 +1,4 @@
+import { useChildren } from '@/contexts/children-context';
 import {
   getNotifications,
   markAllAsRead,
@@ -22,13 +23,16 @@ const formatCreatedAt = (createdAt: string): string => {
 };
 
 export default function NotificationsScreen() {
+  const { children } = useChildren();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // undefined means "All children"
+  const [childId, setChildId] = useState<number | undefined>(undefined);
 
   const load = useCallback(async () => {
     try {
-      const list = await getNotifications();
+      const list = await getNotifications({ childId });
       // Newest first
       list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       setNotifications(list);
@@ -36,7 +40,7 @@ export default function NotificationsScreen() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong');
     }
-  }, []);
+  }, [childId]);
 
   // Reload every time the screen is opened
   useFocusEffect(
@@ -67,7 +71,8 @@ export default function NotificationsScreen() {
 
   const onMarkAllAsRead = async () => {
     try {
-      await markAllAsRead();
+      await markAllAsRead(childId);
+      // The list only holds the filtered child's notifications
       setNotifications((current) => current.map((n) => ({ ...n, read: true })));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong');
@@ -75,6 +80,12 @@ export default function NotificationsScreen() {
   };
 
   const hasUnread = notifications.some((n) => !n.read);
+
+  // undefined is the "All" chip
+  const filterOptions: { id: number | undefined; label: string }[] = [
+    { id: undefined, label: 'All' },
+    ...children.map((child) => ({ id: child.id, label: child.name })),
+  ];
 
   return (
     <FlatList
@@ -86,6 +97,20 @@ export default function NotificationsScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       ListHeaderComponent={
         <>
+          {/* Nothing to filter with fewer than two children */}
+          {children.length > 1 && (
+            <View style={styles.chipRow}>
+              {filterOptions.map((option) => (
+                <Pressable
+                  key={option.id ?? 'all'}
+                  onPress={() => setChildId(option.id)}
+                  style={[styles.chip, childId === option.id && styles.selectedChip]}
+                >
+                  <Text style={styles.chipText}>{option.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           {error && <Text style={styles.error}>{error}</Text>}
           {hasUnread && (
             <Pressable onPress={onMarkAllAsRead} style={styles.markAll}>
@@ -126,6 +151,27 @@ const styles = StyleSheet.create({
   content: {
     padding: 24,
     paddingBottom: 40,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 16,
+  },
+  chip: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  selectedChip: {
+    borderWidth: 2,
+    borderColor: '#71866B',
+    backgroundColor: '#DCE5D8',
+  },
+  chipText: {
+    fontSize: 15,
+    color: '#536B55',
   },
   error: {
     color: '#B5523B',
