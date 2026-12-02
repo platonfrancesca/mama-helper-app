@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View
 } from 'react-native';
 
@@ -107,13 +108,20 @@ export default function HomeScreen() {
         </View>
       ) : (
         children.map((child) => (
-          <View key={child.id} style={styles.emptyCard}>
-            <Text style={styles.emptyEmoji}>🧸</Text>
-            <Text style={styles.cardTitle}>{child.name}</Text>
-            <Text style={styles.cardText}>
-              Date of birth: {child.dateOfBirth}
-            </Text>
-          </View>
+          <Link
+            key={child.id}
+            href={{ pathname: '/edit-child/[id]', params: { id: child.id } }}
+            asChild
+          >
+            {/* Plain style: Link's Slot drops function styles */}
+            <TouchableOpacity style={styles.emptyCard} activeOpacity={0.7}>
+              <Text style={styles.emptyEmoji}>🧸</Text>
+              <Text style={styles.cardTitle}>{child.name}</Text>
+              <Text style={styles.cardText}>
+                Date of birth: {child.dateOfBirth}
+              </Text>
+            </TouchableOpacity>
+          </Link>
         ))
       )}
 

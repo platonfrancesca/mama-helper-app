@@ -33,3 +33,28 @@ export const getAllChildren = async (): Promise<Child[]> => {
 
     return await response.json();
 };
+
+// Same body as create; dateOfBirth comes from the form as dd.mm.yyyy
+export const updateChild = async (id: number, child: Omit<Child, 'id'>): Promise<Child> => {
+    const response = await fetch(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            ...child,
+            dateOfBirth: convertDateToIso(child.dateOfBirth),
+        }),
+    });
+
+    await throwIfNotOk(response, 'Failed to update child');
+
+    return await response.json();
+};
+
+// Server also deletes the child's reminders and notifications
+export const deleteChild = async (id: number): Promise<void> => {
+    const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+
+    await throwIfNotOk(response, 'Failed to delete child');
+};

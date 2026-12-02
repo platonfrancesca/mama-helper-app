@@ -13,6 +13,7 @@ type RemindersContextType = {
     addReminder: (reminder: NewReminder) => Promise<Reminder>;
     updateReminder: (id: number, reminder: NewReminder) => Promise<Reminder>;
     removeReminder: (id: number) => Promise<void>;
+    reloadReminders: () => Promise<void>;
 };
 
 const RemindersContext = createContext<RemindersContextType | undefined>(
@@ -38,6 +39,15 @@ export function RemindersProvider({
 
         loadReminders();
     }, []);
+
+    // After a child changes: reminders carry the child's data
+    const reloadReminders = async () => {
+        try {
+            setReminderList(await getAllReminders());
+        } catch (error) {
+            console.error('Error reloading reminders:', error);
+        }
+    };
 
     const addReminder = async (reminder: NewReminder) => {
         const savedReminder = await createReminderApi(reminder);
@@ -71,7 +81,7 @@ export function RemindersProvider({
 
     return (
         <RemindersContext.Provider
-            value={{ reminders: reminderList, addReminder, updateReminder, removeReminder }}>
+            value={{ reminders: reminderList, addReminder, updateReminder, removeReminder, reloadReminders }}>
             {children}
         </RemindersContext.Provider>
     );

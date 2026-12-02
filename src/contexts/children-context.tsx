@@ -1,6 +1,8 @@
 import {
   createChild as createChildApi,
+  deleteChild as deleteChildApi,
   getAllChildren,
+  updateChild as updateChildApi,
 } from '@/services/child-api';
 import { createContext, useContext, useEffect, useState } from 'react';
 
@@ -13,6 +15,8 @@ export type Child = {
 type ChildrenContextType = {
   children: Child[];
   addChild: (child: Omit<Child, 'id'>) => Promise<Child>;
+  updateChild: (id: number, child: Omit<Child, 'id'>) => Promise<Child>;
+  removeChild: (id: number) => Promise<void>;
 };
 
 const ChildrenContext = createContext<ChildrenContextType | undefined>(
@@ -47,9 +51,27 @@ export function ChildrenProvider({
     return savedChild;
   };
 
+  const updateChild = async (id: number, child: Omit<Child, 'id'>) => {
+    const updatedChild = await updateChildApi(id, child);
+
+    setChildList((currentChildren) =>
+      currentChildren.map((c) => (c.id === id ? updatedChild : c))
+    );
+
+    return updatedChild;
+  };
+
+  const removeChild = async (id: number) => {
+    await deleteChildApi(id);
+
+    setChildList((currentChildren) =>
+      currentChildren.filter((c) => c.id !== id)
+    );
+  };
+
   return (
     <ChildrenContext.Provider
-      value={{ children: childList, addChild }}
+      value={{ children: childList, addChild, updateChild, removeChild }}
     >
       {children}
     </ChildrenContext.Provider>
