@@ -2,7 +2,7 @@ import {
     createReminder as createReminderApi,
     getAllReminders,
     Reminder
-} from '@/app/services/reminder-api';
+} from '@/services/reminder-api';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type RemindersContextType = {

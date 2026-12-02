@@ -1,7 +1,7 @@
 import {
   createChild as createChildApi,
   getAllChildren,
-} from '@/app/services/child-api';
+} from '@/services/child-api';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 export type Child = {
