@@ -1,3 +1,4 @@
+import { ReminderCard } from '@/components/reminder-card';
 import { useChildren } from '@/contexts/children-context';
 import { useReminders } from '@/contexts/reminders-context';
 import {
@@ -5,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View
 } from 'react-native';
 
@@ -16,7 +16,6 @@ import {
 import { useCallback, useState } from 'react';
 
 import { getUnreadCount } from '@/services/notification-api';
-import type { Reminder } from '@/services/reminder-api';
 
 const getLocalDate = (date: Date): string => {
   const year = date.getFullYear();
@@ -24,22 +23,6 @@ const getLocalDate = (date: Date): string => {
   const day = String(date.getDate()).padStart(2, '0');
 
   return `${year}-${month}-${day}`;
-}
-
-const formatRepeat = (reminder: Reminder): string | null => {
-  if (reminder.repeat === 'DAILY') {
-    return '↻ Every day';
-  }
-  if (reminder.repeat === 'WEEKLY') {
-    // "MONDAY" -> "Mon"
-    const days = reminder.days.map((d) => d[0] + d.slice(1, 3).toLowerCase());
-    return `↻ ${days.join(', ')}`;
-  }
-  return null;
-};
-
-const formatReminderTime = (time: string): string => {
-  return time.split('T')[1].slice(0, 5);
 }
 
 export default function HomeScreen() {
@@ -57,9 +40,15 @@ export default function HomeScreen() {
     }, [])
   );
 
-  const todaysReminders = reminders.filter((reminders) => {
-    return reminders.time.split('T')[0] === today;
-  });
+  // ISO strings sort correctly as text, so no Date parsing needed
+  const todaysReminders = reminders
+    .filter((reminder) => reminder.time.split('T')[0] === today)
+    .sort((a, b) => a.time.localeCompare(b.time));
+
+  // Later days only; past one-off reminders stay hidden
+  const upcomingReminders = reminders
+    .filter((reminder) => reminder.time.split('T')[0] > today)
+    .sort((a, b) => a.time.localeCompare(b.time));
 
   return (
     <ScrollView
@@ -151,37 +140,20 @@ export default function HomeScreen() {
         </View>
       ) : (
         todaysReminders.map((reminder) => (
-          <Link
-            key={reminder.id}
-            href={{ pathname: '/edit-reminder/[id]', params: { id: reminder.id } }}
-            asChild
-          >
-            {/* Link's Slot drops function styles, so use a plain style here */}
-            <TouchableOpacity style={styles.emptyCard} activeOpacity={0.7}>
-              <Text style={styles.cardText}>
-                {formatReminderTime(reminder.time)}
-              </Text>
-
-              <Text style={styles.cardTitle}>
-                {reminder.title}
-              </Text>
-
-              <Text style={styles.cardText}>
-                {reminder.description}
-              </Text>
-
-              <Text style={styles.cardText}>
-                {reminder.child.name}
-              </Text>
-
-              {formatRepeat(reminder) && (
-                <Text style={styles.cardText}>
-                  {formatRepeat(reminder)}
-                </Text>
-              )}
-            </TouchableOpacity>
-          </Link>
+          <ReminderCard key={reminder.id} reminder={reminder} />
         ))
+      )}
+
+      {upcomingReminders.length > 0 && (
+        <>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Upcoming</Text>
+          </View>
+
+          {upcomingReminders.map((reminder) => (
+            <ReminderCard key={reminder.id} reminder={reminder} showDay />
+          ))}
+        </>
       )}
 
       {/* Footer */}
