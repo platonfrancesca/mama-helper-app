@@ -9,8 +9,12 @@ import {
 } from 'react-native';
 
 import {
-  Link
+  Link,
+  useFocusEffect
 } from 'expo-router';
+import { useCallback, useState } from 'react';
+
+import { getUnreadCount } from '@/services/notification-api';
 
 const getLocalDate = (date: Date): string => {
   const year = date.getFullYear();
@@ -28,6 +32,16 @@ export default function HomeScreen() {
   const { children } = useChildren();
   const { reminders } = useReminders();
   const today = getLocalDate(new Date());
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  // Refresh the badge when coming back from the notifications screen
+  useFocusEffect(
+    useCallback(() => {
+      getUnreadCount()
+        .then(setUnreadCount)
+        .catch((error) => console.error('Error loading unread count:', error));
+    }, [])
+  );
 
   const todaysReminders = reminders.filter((reminders) => {
     return reminders.time.split('T')[0] === today;
@@ -39,7 +53,19 @@ export default function HomeScreen() {
       contentContainerStyle={styles.content}
     >
       {/* Header */}
-      <Text style={styles.greeting}>Good morning, Mama 🌷</Text>
+      <View style={styles.headerRow}>
+        <Text style={styles.greeting}>Good morning, Mama 🌷</Text>
+        <Link href="/notifications" asChild>
+          <Pressable style={styles.bell}>
+            <Text style={styles.bellIcon}>🔔</Text>
+            {unreadCount > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{unreadCount}</Text>
+              </View>
+            )}
+          </Pressable>
+        </Link>
+      </View>
       <Text style={styles.subtitle}>
         Take a breath. We've got this.
       </Text>
@@ -148,6 +174,34 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingTop: 65,
     paddingBottom: 40,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  bell: {
+    padding: 4,
+  },
+  bellIcon: {
+    fontSize: 24,
+  },
+  badge: {
+    position: 'absolute',
+    top: -2,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: '#B5523B',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
   },
   greeting: {
     fontSize: 27,

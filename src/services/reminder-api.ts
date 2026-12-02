@@ -1,3 +1,5 @@
+import { throwIfNotOk } from '@/services/api-error';
+
 export type Reminder = {
     id: number;
     title: string;
@@ -16,10 +18,7 @@ const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/api/reminders`;
 export const getAllReminders = async (): Promise<Reminder[]> => {
     const response = await fetch(API_URL);
 
-    if (!response.ok) {
-        const errorMessage = await response.text();
-        throw new Error(errorMessage || 'Failed to fetch all reminders');
-    }
+    await throwIfNotOk(response, 'Failed to fetch all reminders');
 
     return await response.json();
 };
@@ -40,10 +39,7 @@ export const createReminder = async (
         body: JSON.stringify(reminder),
     });
 
-    if (!response.ok) {
-        const errorMessage = await response.text();
-        throw new Error(errorMessage || 'Failed to create reminder');
-    }
+    await throwIfNotOk(response, 'Failed to create reminder');
 
     return await response.json();
 };

@@ -1,4 +1,5 @@
 import type { Child } from '@/contexts/children-context';
+import { throwIfNotOk } from '@/services/api-error';
 
 // Base URL comes from .env.local (see .env.example), e.g. http://<your-laptop-ip>:8080
 const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/api/child`;
@@ -20,10 +21,7 @@ export const createChild = async (child: Omit<Child, 'id'>): Promise<Child> => {
         }),
     });
 
-    if (!response.ok) {
-        const errorMessage = await response.text();
-        throw new Error(errorMessage || 'Failed to create child');
-    }
+    await throwIfNotOk(response, 'Failed to create child');
 
     return await response.json();
 };
@@ -31,10 +29,7 @@ export const createChild = async (child: Omit<Child, 'id'>): Promise<Child> => {
 export const getAllChildren = async (): Promise<Child[]> => {
     const response = await fetch(API_URL);
 
-    if (!response.ok) {
-        const errorMessage = await response.text();
-        throw new Error(errorMessage || 'Failed to fetch all children');
-    }
+    await throwIfNotOk(response, 'Failed to fetch all children');
 
     return await response.json();
 };
