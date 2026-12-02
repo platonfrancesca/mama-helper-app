@@ -56,3 +56,24 @@ export const createReminder = async (reminder: NewReminder): Promise<Reminder> =
 
     return await response.json();
 };
+
+export const updateReminder = async (id: number, reminder: NewReminder): Promise<Reminder> => {
+    const response = await fetch(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(reminder),
+    });
+
+    await throwIfNotOk(response, 'Failed to update reminder');
+
+    return await response.json();
+};
+
+// Returns 204 with no body, so nothing to parse
+export const deleteReminder = async (id: number): Promise<void> => {
+    const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+
+    await throwIfNotOk(response, 'Failed to delete reminder');
+};

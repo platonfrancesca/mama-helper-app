@@ -1,14 +1,18 @@
 import {
     createReminder as createReminderApi,
+    deleteReminder as deleteReminderApi,
     getAllReminders,
     NewReminder,
-    Reminder
+    Reminder,
+    updateReminder as updateReminderApi
 } from '@/services/reminder-api';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type RemindersContextType = {
     reminders: Reminder[];
     addReminder: (reminder: NewReminder) => Promise<Reminder>;
+    updateReminder: (id: number, reminder: NewReminder) => Promise<Reminder>;
+    removeReminder: (id: number) => Promise<void>;
 };
 
 const RemindersContext = createContext<RemindersContextType | undefined>(
@@ -46,9 +50,28 @@ export function RemindersProvider({
         return savedReminder;
     };
 
+    const updateReminder = async (id: number, reminder: NewReminder) => {
+        const updatedReminder = await updateReminderApi(id, reminder);
+
+        // Use the server's copy: it recalculates time for repeating reminders
+        setReminderList((currentReminders) =>
+            currentReminders.map((r) => (r.id === id ? updatedReminder : r))
+        );
+
+        return updatedReminder;
+    };
+
+    const removeReminder = async (id: number) => {
+        await deleteReminderApi(id);
+
+        setReminderList((currentReminders) =>
+            currentReminders.filter((r) => r.id !== id)
+        );
+    };
+
     return (
         <RemindersContext.Provider
-            value={{ reminders: reminderList, addReminder }}>
+            value={{ reminders: reminderList, addReminder, updateReminder, removeReminder }}>
             {children}
         </RemindersContext.Provider>
     );

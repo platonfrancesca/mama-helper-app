@@ -1,0 +1,100 @@
+import { ReminderForm } from '@/components/reminder-form';
+import { useReminders } from '@/contexts/reminders-context';
+import type { NewReminder } from '@/services/reminder-api';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+export default function EditReminderScreen() {
+    // Route params are always strings
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const reminderId = Number(id);
+    const { reminders, updateReminder, removeReminder } = useReminders();
+    const router = useRouter();
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const reminder = reminders.find((r) => r.id === reminderId);
+
+    // Not loaded yet, or already deleted
+    if (!reminder) {
+        return (
+            <View style={styles.notFound}>
+                <Text style={styles.notFoundText}>Reminder not found.</Text>
+            </View>
+        );
+    }
+
+    const handleSubmit = async (changes: NewReminder) => {
+        await updateReminder(reminderId, changes);
+        router.back();
+    };
+
+    const deleteNow = async () => {
+        try {
+            setIsDeleting(true);
+            await removeReminder(reminderId);
+            router.back();
+        } catch (error) {
+            console.error('Error while deleting reminder:', error);
+            Alert.alert('Could not delete reminder', 'Please try again.');
+            setIsDeleting(false);
+        }
+    };
+
+    const confirmDelete = () => {
+        Alert.alert(
+            'Delete reminder?',
+            `"${reminder.title}" and its notifications will be removed.`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Delete', style: 'destructive', onPress: deleteNow },
+            ]
+        );
+    };
+
+    return (
+        <ReminderForm
+            heading="Edit reminder ✏️"
+            subtitle="Change what you need and save."
+            submitLabel="Save Changes"
+            initialReminder={reminder}
+            onSubmit={handleSubmit}
+        >
+            <TouchableOpacity
+                style={[styles.deleteButton, isDeleting && { opacity: 0.6 }]}
+                onPress={confirmDelete}
+                disabled={isDeleting}
+            >
+                <Text style={styles.deleteText}>
+                    {isDeleting ? 'Deleting...' : 'Delete Reminder'}
+                </Text>
+            </TouchableOpacity>
+        </ReminderForm>
+    );
+}
+
+const styles = StyleSheet.create({
+    notFound: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#F7F3EA',
+    },
+    deleteButton: {
+        padding: 17,
+        borderRadius: 16,
+        alignItems: 'center',
+        borderWidth: 1.5,
+        borderColor: '#C0392B',
+        marginTop: 10,
+    },
+    deleteText: {
+        color: '#C0392B',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    notFoundText: {
+        fontSize: 16,
+        color: '#887F73',
+    },
+});

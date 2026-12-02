@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View
 } from 'react-native';
 
@@ -150,29 +151,36 @@ export default function HomeScreen() {
         </View>
       ) : (
         todaysReminders.map((reminder) => (
-          <View key={reminder.id} style={styles.emptyCard}>
-            <Text style={styles.cardText}>
-              {formatReminderTime(reminder.time)}
-            </Text>
-
-            <Text style={styles.cardTitle}>
-              {reminder.title}
-            </Text>
-
-            <Text style={styles.cardText}>
-              {reminder.description}
-            </Text>
-
-            <Text style={styles.cardText}>
-              {reminder.child.name}
-            </Text>
-
-            {formatRepeat(reminder) && (
+          <Link
+            key={reminder.id}
+            href={{ pathname: '/edit-reminder/[id]', params: { id: reminder.id } }}
+            asChild
+          >
+            {/* Link's Slot drops function styles, so use a plain style here */}
+            <TouchableOpacity style={styles.emptyCard} activeOpacity={0.7}>
               <Text style={styles.cardText}>
-                {formatRepeat(reminder)}
+                {formatReminderTime(reminder.time)}
               </Text>
-            )}
-          </View>
+
+              <Text style={styles.cardTitle}>
+                {reminder.title}
+              </Text>
+
+              <Text style={styles.cardText}>
+                {reminder.description}
+              </Text>
+
+              <Text style={styles.cardText}>
+                {reminder.child.name}
+              </Text>
+
+              {formatRepeat(reminder) && (
+                <Text style={styles.cardText}>
+                  {formatRepeat(reminder)}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </Link>
         ))
       )}
 

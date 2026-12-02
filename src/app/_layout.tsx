@@ -20,6 +20,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ headerTitle: '' }} />
             <Stack.Screen name="add-child" />
             <Stack.Screen name="add-reminder" />
+            <Stack.Screen name="edit-reminder/[id]" options={{ title: 'Edit reminder' }} />
             <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           </Stack>
         </RemindersProvider>
