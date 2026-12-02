@@ -1,18 +1,14 @@
 import {
     createReminder as createReminderApi,
     getAllReminders,
+    NewReminder,
     Reminder
 } from '@/services/reminder-api';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type RemindersContextType = {
     reminders: Reminder[];
-    addReminder: (reminder: {
-        title: string;
-        description: string;
-        time: string;
-        childId: number;
-    }) => Promise<Reminder>;
+    addReminder: (reminder: NewReminder) => Promise<Reminder>;
 };
 
 const RemindersContext = createContext<RemindersContextType | undefined>(
@@ -39,12 +35,7 @@ export function RemindersProvider({
         loadReminders();
     }, []);
 
-    const addReminder = async (reminder: {
-        title: string;
-        description: string;
-        time: string;
-        childId: number;
-    }) => {
+    const addReminder = async (reminder: NewReminder) => {
         const savedReminder = await createReminderApi(reminder);
 
         setReminderList((currentReminders) => [

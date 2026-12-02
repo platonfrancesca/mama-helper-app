@@ -1,5 +1,7 @@
 import { useChildren } from '@/contexts/children-context';
 import { useReminders } from '@/contexts/reminders-context';
+import { ApiError } from '@/services/api-error';
+import type { DayOfWeek, RepeatPattern } from '@/services/reminder-api';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -9,8 +11,33 @@ import {
     StyleSheet,
     Text,
     TextInput,
-    TouchableOpacity
+    TouchableOpacity,
+    View
 } from 'react-native';
+
+const REPEAT_OPTIONS: { value: RepeatPattern; label: string }[] = [
+    { value: 'NONE', label: 'Once' },
+    { value: 'DAILY', label: 'Every day' },
+    { value: 'WEEKLY', label: 'Weekly' },
+];
+
+const WEEK_DAYS: { value: DayOfWeek; label: string }[] = [
+    { value: 'MONDAY', label: 'Mon' },
+    { value: 'TUESDAY', label: 'Tue' },
+    { value: 'WEDNESDAY', label: 'Wed' },
+    { value: 'THURSDAY', label: 'Thu' },
+    { value: 'FRIDAY', label: 'Fri' },
+    { value: 'SATURDAY', label: 'Sat' },
+    { value: 'SUNDAY', label: 'Sun' },
+];
+
+// "2026-12-03" in local time
+const toIsoDate = (date: Date): string =>
+    [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0'),
+    ].join('-');
 
 export default function AddReminderScreen() {
     const { children } = useChildren();
@@ -24,6 +51,19 @@ export default function AddReminderScreen() {
 
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [selectedTime, setSelectedTime] = useState(new Date());
+    const [repeat, setRepeat] = useState<RepeatPattern>('NONE');
+    const [days, setDays] = useState<DayOfWeek[]>([]);
+    const [hasEndDate, setHasEndDate] = useState(false);
+    const [endDate, setEndDate] = useState(new Date());
+
+    const toggleDay = (day: DayOfWeek) => {
+        setDays((current) =>
+            current.includes(day)
+                ? current.filter((d) => d !== day)
+                : [...current, day]
+        );
+        setError('');
+    };
 
     const [isSaving, setIsSaving] = useState(false);
 
@@ -35,6 +75,18 @@ export default function AddReminderScreen() {
 
         if (!selectedChildId) {
             setError('Please select a child.');
+            return;
+        }
+
+        if (repeat === 'WEEKLY' && days.length === 0) {
+            setError('Please pick at least one day.');
+            return;
+        }
+
+        const sendEndDate = repeat !== 'NONE' && hasEndDate;
+
+        if (sendEndDate && toIsoDate(endDate) < toIsoDate(selectedDate)) {
+            setError('The end date can’t be before the start date.');
             return;
         }
 
@@ -50,11 +102,7 @@ export default function AddReminderScreen() {
                 0
             );
 
-            const formattedTime = [
-                dateTime.getFullYear(),
-                String(dateTime.getMonth() + 1).padStart(2, '0'),
-                String(dateTime.getDate()).padStart(2, '0'),
-            ].join('-') + 'T' + [
+            const formattedTime = toIsoDate(dateTime) + 'T' + [
                 String(dateTime.getHours()).padStart(2, '0'),
                 String(dateTime.getMinutes()).padStart(2, '0'),
                 '00',
@@ -65,12 +113,24 @@ export default function AddReminderScreen() {
                 description: description.trim(),
                 time: formattedTime,
                 childId: selectedChildId,
+                repeat,
+                // Only weekly reminders may have days
+                days: repeat === 'WEEKLY' ? days : [],
+                endDate: sendEndDate ? toIsoDate(endDate) : undefined,
             });
 
             router.back();
         } catch (error) {
             console.error('Error while saving reminder:', error);
-            setError('Could not save reminder. Please try again.');
+            if (error instanceof ApiError) {
+                setError(
+                    error.fieldErrors.daysMatchRepeat
+                    ?? error.fieldErrors.endDateValid
+                    ?? error.message
+                );
+            } else {
+                setError('Could not save reminder. Please try again.');
+            }
         } finally {
             setIsSaving(false);
         }
@@ -154,6 +214,75 @@ export default function AddReminderScreen() {
                 }}
             />
 
+            <Text style={styles.label}>Repeat</Text>
+            <View style={styles.chipRow}>
+                {REPEAT_OPTIONS.map((option) => (
+                    <TouchableOpacity
+                        key={option.value}
+                        style={[
+                            styles.chip,
+                            repeat === option.value && styles.selectedChild,
+                        ]}
+                        onPress={() => setRepeat(option.value)}
+                    >
+                        <Text style={styles.childText}>{option.label}</Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+
+            {repeat === 'WEEKLY' && (
+                <View style={[styles.chipRow, styles.dayRow]}>
+                    {WEEK_DAYS.map((day) => (
+                        <TouchableOpacity
+                            key={day.value}
+                            style={[
+                                styles.dayChip,
+                                days.includes(day.value) && styles.selectedChild,
+                            ]}
+                            onPress={() => toggleDay(day.value)}
+                        >
+                            <Text style={styles.dayText}>{day.label}</Text>
+                        </TouchableOpacity>
+                    ))}
+                </View>
+            )}
+
+            {repeat !== 'NONE' && (
+                <>
+                    <Text style={styles.label}>Ends</Text>
+                    <View style={styles.chipRow}>
+                        <TouchableOpacity
+                            style={[styles.chip, !hasEndDate && styles.selectedChild]}
+                            onPress={() => setHasEndDate(false)}
+                        >
+                            <Text style={styles.childText}>Never</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={[styles.chip, hasEndDate && styles.selectedChild]}
+                            onPress={() => setHasEndDate(true)}
+                        >
+                            <Text style={styles.childText}>On a date</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    {hasEndDate && (
+                        <View style={styles.dayRow}>
+                            <DateTimePicker
+                                value={endDate}
+                                mode="date"
+                                display={Platform.OS === 'ios' ? 'compact' : 'default'}
+                                presentation="inline"
+                                accentColor="#71866B"
+                                onValueChange={(event, date) => {
+                                    setEndDate(date);
+                                    setError('');
+                                }}
+                            />
+                        </View>
+                    )}
+                </>
+            )}
+
             <TouchableOpacity
                 style={[
                     styles.button,
@@ -218,6 +347,30 @@ const styles = StyleSheet.create({
         borderRadius: 14,
         padding: 16,
         marginBottom: 10,
+    },
+    chipRow: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    chip: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 14,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+    },
+    dayRow: {
+        flexWrap: 'wrap',
+        marginTop: 12,
+    },
+    dayChip: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        paddingVertical: 10,
+        paddingHorizontal: 12,
+    },
+    dayText: {
+        fontSize: 14,
+        color: '#536B55',
     },
     selectedChild: {
         borderWidth: 2,

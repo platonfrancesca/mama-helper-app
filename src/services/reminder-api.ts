@@ -1,15 +1,35 @@
 import { throwIfNotOk } from '@/services/api-error';
 
+export type RepeatPattern = 'NONE' | 'DAILY' | 'WEEKLY';
+
+export type DayOfWeek =
+    | 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY'
+    | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+
 export type Reminder = {
     id: number;
     title: string;
     description: string;
+    // Next occurrence for repeating reminders
     time: string;
     notificationSent: boolean;
     child: {
         id: number;
         name: string;
     };
+    repeat: RepeatPattern;
+    days: DayOfWeek[];
+    endDate: string | null;
+};
+
+export type NewReminder = {
+    title: string;
+    description: string;
+    time: string;
+    childId: number;
+    repeat?: RepeatPattern;
+    days?: DayOfWeek[];
+    endDate?: string;
 };
 
 // Base URL comes from .env.local (see .env.example), e.g. http://<your-laptop-ip>:8080
@@ -23,14 +43,7 @@ export const getAllReminders = async (): Promise<Reminder[]> => {
     return await response.json();
 };
 
-export const createReminder = async (
-    reminder: {
-        title: string;
-        description: string;
-        time: string;
-        childId: number;
-    }
-): Promise<Reminder> => {
+export const createReminder = async (reminder: NewReminder): Promise<Reminder> => {
     const response = await fetch(API_URL, {
         method: 'POST',
         headers: {

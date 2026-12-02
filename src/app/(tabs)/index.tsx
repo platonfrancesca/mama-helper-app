@@ -15,6 +15,7 @@ import {
 import { useCallback, useState } from 'react';
 
 import { getUnreadCount } from '@/services/notification-api';
+import type { Reminder } from '@/services/reminder-api';
 
 const getLocalDate = (date: Date): string => {
   const year = date.getFullYear();
@@ -23,6 +24,18 @@ const getLocalDate = (date: Date): string => {
 
   return `${year}-${month}-${day}`;
 }
+
+const formatRepeat = (reminder: Reminder): string | null => {
+  if (reminder.repeat === 'DAILY') {
+    return '↻ Every day';
+  }
+  if (reminder.repeat === 'WEEKLY') {
+    // "MONDAY" -> "Mon"
+    const days = reminder.days.map((d) => d[0] + d.slice(1, 3).toLowerCase());
+    return `↻ ${days.join(', ')}`;
+  }
+  return null;
+};
 
 const formatReminderTime = (time: string): string => {
   return time.split('T')[1].slice(0, 5);
@@ -153,6 +166,12 @@ export default function HomeScreen() {
             <Text style={styles.cardText}>
               {reminder.child.name}
             </Text>
+
+            {formatRepeat(reminder) && (
+              <Text style={styles.cardText}>
+                {formatRepeat(reminder)}
+              </Text>
+            )}
           </View>
         ))
       )}
