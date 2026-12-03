@@ -1,3 +1,4 @@
+import { syncReminderNotifications } from '@/services/local-notifications';
 import {
     createReminder as createReminderApi,
     deleteReminder as deleteReminderApi,
@@ -53,6 +54,15 @@ export function RemindersProvider({
     useEffect(() => {
         reloadReminders();
     }, [reloadReminders]);
+
+    // Keep the phone's scheduled notifications in step with the list.
+    // Skip while loading or after a failed load: the list isn't real then, and
+    // syncing it would cancel notifications that are still wanted.
+    useEffect(() => {
+        if (!loading && !error) {
+            syncReminderNotifications(reminderList);
+        }
+    }, [loading, error, reminderList]);
 
     const addReminder = async (reminder: NewReminder) => {
         const savedReminder = await createReminderApi(reminder);
