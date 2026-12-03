@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/api-fetch';
 import { throwIfNotOk } from '@/services/api-error';
 
 export type RepeatPattern = 'NONE' | 'DAILY' | 'WEEKLY';
@@ -36,7 +37,7 @@ export type NewReminder = {
 const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/api/reminders`;
 
 export const getAllReminders = async (): Promise<Reminder[]> => {
-    const response = await fetch(API_URL);
+    const response = await apiFetch(API_URL);
 
     await throwIfNotOk(response, 'Failed to fetch all reminders');
 
@@ -44,7 +45,7 @@ export const getAllReminders = async (): Promise<Reminder[]> => {
 };
 
 export const createReminder = async (reminder: NewReminder): Promise<Reminder> => {
-    const response = await fetch(API_URL, {
+    const response = await apiFetch(API_URL, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -58,7 +59,7 @@ export const createReminder = async (reminder: NewReminder): Promise<Reminder> =
 };
 
 export const updateReminder = async (id: number, reminder: NewReminder): Promise<Reminder> => {
-    const response = await fetch(`${API_URL}/${id}`, {
+    const response = await apiFetch(`${API_URL}/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -73,7 +74,7 @@ export const updateReminder = async (id: number, reminder: NewReminder): Promise
 
 // Returns 204 with no body, so nothing to parse
 export const deleteReminder = async (id: number): Promise<void> => {
-    const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+    const response = await apiFetch(`${API_URL}/${id}`, { method: 'DELETE' });
 
     await throwIfNotOk(response, 'Failed to delete reminder');
 };

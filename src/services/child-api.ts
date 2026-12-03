@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/api-fetch';
 import type { Child } from '@/contexts/children-context';
 import { throwIfNotOk } from '@/services/api-error';
 
@@ -10,7 +11,7 @@ const convertDateToIso = (date: string): string => {
 }
 
 export const createChild = async (child: Omit<Child, 'id'>): Promise<Child> => {
-    const response = await fetch(API_URL, {
+    const response = await apiFetch(API_URL, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -27,7 +28,7 @@ export const createChild = async (child: Omit<Child, 'id'>): Promise<Child> => {
 };
 
 export const getAllChildren = async (): Promise<Child[]> => {
-    const response = await fetch(API_URL);
+    const response = await apiFetch(API_URL);
 
     await throwIfNotOk(response, 'Failed to fetch all children');
 
@@ -36,7 +37,7 @@ export const getAllChildren = async (): Promise<Child[]> => {
 
 // Same body as create; dateOfBirth comes from the form as dd.mm.yyyy
 export const updateChild = async (id: number, child: Omit<Child, 'id'>): Promise<Child> => {
-    const response = await fetch(`${API_URL}/${id}`, {
+    const response = await apiFetch(`${API_URL}/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -54,7 +55,7 @@ export const updateChild = async (id: number, child: Omit<Child, 'id'>): Promise
 
 // Server also deletes the child's reminders and notifications
 export const deleteChild = async (id: number): Promise<void> => {
-    const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+    const response = await apiFetch(`${API_URL}/${id}`, { method: 'DELETE' });
 
     await throwIfNotOk(response, 'Failed to delete child');
 };

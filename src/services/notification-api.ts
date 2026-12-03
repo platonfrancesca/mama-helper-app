@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/api-fetch';
 import { throwIfNotOk } from '@/services/api-error';
 
 export type Notification = {
@@ -26,7 +27,7 @@ const toQuery = (params: Record<string, string | number | boolean | undefined>):
 export const getNotifications = async (
     filters: { childId?: number; read?: boolean } = {}
 ): Promise<Notification[]> => {
-    const response = await fetch(API_URL + toQuery(filters));
+    const response = await apiFetch(API_URL + toQuery(filters));
 
     await throwIfNotOk(response, 'Failed to fetch notifications');
 
@@ -34,7 +35,7 @@ export const getNotifications = async (
 };
 
 export const getUnreadCount = async (childId?: number): Promise<number> => {
-    const response = await fetch(`${API_URL}/unread-count` + toQuery({ childId }));
+    const response = await apiFetch(`${API_URL}/unread-count` + toQuery({ childId }));
 
     await throwIfNotOk(response, 'Failed to fetch unread count');
 
@@ -43,7 +44,7 @@ export const getUnreadCount = async (childId?: number): Promise<number> => {
 };
 
 export const markAsRead = async (id: number): Promise<Notification> => {
-    const response = await fetch(`${API_URL}/${id}/read`, { method: 'PATCH' });
+    const response = await apiFetch(`${API_URL}/${id}/read`, { method: 'PATCH' });
 
     await throwIfNotOk(response, 'Failed to mark notification as read');
 
@@ -51,7 +52,7 @@ export const markAsRead = async (id: number): Promise<Notification> => {
 };
 
 export const markAllAsRead = async (childId?: number): Promise<void> => {
-    const response = await fetch(`${API_URL}/read-all` + toQuery({ childId }), { method: 'PATCH' });
+    const response = await apiFetch(`${API_URL}/read-all` + toQuery({ childId }), { method: 'PATCH' });
 
     await throwIfNotOk(response, 'Failed to mark all notifications as read');
 };
