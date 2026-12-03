@@ -28,7 +28,7 @@ The backend (Spring Boot REST API) lives in a separate repo: https://github.com/
 - `src/app/` – screens only (Expo Router treats every file here as a route)
 - `src/components/` – reusable UI; `src/hooks/` – custom hooks; `src/contexts/` – shared state; `src/constants/` – theme etc.
 - API calls live in `src/services/`, one `*-api.ts` file per resource (`child-api.ts`, `reminder-api.ts`, …). Screens and contexts call those functions, never `fetch` directly.
-- Errors: the backend returns ProblemDetail JSON (`title`, `status`, `detail`; validation errors put field messages under `errors`). API functions should read that body and throw an error carrying `detail` and the field errors, so screens can show them next to the inputs. (Not done yet: the current API files throw the raw response text.)
+- Errors: the backend returns ProblemDetail JSON (`title`, `status`, `detail`; validation errors put field messages under `errors`). API functions should read that body and throw an error carrying `detail` and the field errors, so screens can show them next to the inputs.
 
 ## How to work with me
 I use this project to remember programming after maternity leave, especially React Native and TypeScript. I want to learn and improve by using good code practices, and to write and test the code myself where I can.

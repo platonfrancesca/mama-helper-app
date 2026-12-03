@@ -6,10 +6,12 @@ import {
     Reminder,
     updateReminder as updateReminderApi
 } from '@/services/reminder-api';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 type RemindersContextType = {
     reminders: Reminder[];
+    loading: boolean;
+    error: string | null;
     addReminder: (reminder: NewReminder) => Promise<Reminder>;
     updateReminder: (id: number, reminder: NewReminder) => Promise<Reminder>;
     removeReminder: (id: number) => Promise<void>;
@@ -27,27 +29,30 @@ export function RemindersProvider({
 }) {
     const [reminderList, setReminderList] = useState<Reminder[]>([]);
 
+    // true until the first load finishes, so screens don't show "empty" too early
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    // Also used after a child changes: reminders carry the child's data
+    // State is set in the promise callbacks, after the request finishes
+    const reloadReminders = useCallback(
+      () =>
+        getAllReminders()
+          .then((list) => {
+            setReminderList(list);
+            setError(null);
+          })
+          .catch((e) => {
+            console.error('Error loading reminders:', e);
+            setError(e instanceof Error ? e.message : 'Unknown error');
+          })
+          .finally(() => setLoading(false)),
+      []
+    );
+
     useEffect(() => {
-        const loadReminders = async () => {
-            try {
-                const savedReminders = await getAllReminders();
-                setReminderList(savedReminders);
-            } catch (error) {
-                console.error('Error loading reminders:', error);
-            }
-        };
-
-        loadReminders();
-    }, []);
-
-    // After a child changes: reminders carry the child's data
-    const reloadReminders = async () => {
-        try {
-            setReminderList(await getAllReminders());
-        } catch (error) {
-            console.error('Error reloading reminders:', error);
-        }
-    };
+        reloadReminders();
+    }, [reloadReminders]);
 
     const addReminder = async (reminder: NewReminder) => {
         const savedReminder = await createReminderApi(reminder);
@@ -81,7 +86,7 @@ export function RemindersProvider({
 
     return (
         <RemindersContext.Provider
-            value={{ reminders: reminderList, addReminder, updateReminder, removeReminder, reloadReminders }}>
+            value={{ reminders: reminderList, loading, error, addReminder, updateReminder, removeReminder, reloadReminders }}>
             {children}
         </RemindersContext.Provider>
     );

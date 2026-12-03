@@ -4,7 +4,7 @@ import {
   getAllChildren,
   updateChild as updateChildApi,
 } from '@/services/child-api';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 export type Child = {
   id: number;
@@ -14,6 +14,9 @@ export type Child = {
 
 type ChildrenContextType = {
   children: Child[];
+  loading: boolean;
+  error: string | null;
+  reloadChildren: () => Promise<void>;
   addChild: (child: Omit<Child, 'id'>) => Promise<Child>;
   updateChild: (id: number, child: Omit<Child, 'id'>) => Promise<Child>;
   removeChild: (id: number) => Promise<void>;
@@ -29,19 +32,30 @@ export function ChildrenProvider({
   children: React.ReactNode;
 }) {
   const [childList, setChildList] = useState<Child[]>([]);
+  // true until the first load finishes, so screens don't show "empty" too early
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // useCallback keeps the same function between renders, so the effect runs once
+  // State is set in the promise callbacks, after the request finishes
+  const reloadChildren = useCallback(
+    () =>
+      getAllChildren()
+        .then((list) => {
+          setChildList(list);
+          setError(null);
+        })
+        .catch((e) => {
+          console.error('Error loading children:', e);
+          setError(e instanceof Error ? e.message : 'Unknown error');
+        })
+        .finally(() => setLoading(false)),
+    []
+  );
 
   useEffect(() => {
-    const loadChildren = async () => {
-      try {
-        const savedChildren = await getAllChildren();
-        setChildList(savedChildren);
-      } catch (error) {
-        console.error('Error loading children:', error);
-      }
-    };
-
-    loadChildren();
-  }, []);
+    reloadChildren();
+  }, [reloadChildren]);
 
   const addChild = async (child: Omit<Child, 'id'>) => {
     const savedChild = await createChildApi(child);
@@ -71,7 +85,15 @@ export function ChildrenProvider({
 
   return (
     <ChildrenContext.Provider
-      value={{ children: childList, addChild, updateChild, removeChild }}
+      value={{
+        children: childList,
+        loading,
+        error,
+        reloadChildren,
+        addChild,
+        updateChild,
+        removeChild,
+      }}
     >
       {children}
     </ChildrenContext.Provider>
