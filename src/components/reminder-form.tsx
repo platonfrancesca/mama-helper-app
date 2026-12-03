@@ -1,5 +1,6 @@
 import { useChildren } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
+import { fromIsoDate, toIsoDate } from '@/utils/dates';
 import type {
     DayOfWeek,
     NewReminder,
@@ -33,20 +34,6 @@ const WEEK_DAYS: { value: DayOfWeek; label: string }[] = [
     { value: 'SATURDAY', label: 'Sat' },
     { value: 'SUNDAY', label: 'Sun' },
 ];
-
-// "2026-12-03" in local time
-const toIsoDate = (date: Date): string =>
-    [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, '0'),
-        String(date.getDate()).padStart(2, '0'),
-    ].join('-');
-
-// "2026-12-03" as local midnight (new Date("2026-12-03") would be UTC)
-const fromIsoDate = (value: string): Date => {
-    const [year, month, day] = value.split('-').map(Number);
-    return new Date(year, month - 1, day);
-};
 
 type ReminderFormProps = {
     heading: string;

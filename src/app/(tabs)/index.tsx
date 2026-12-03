@@ -19,14 +19,7 @@ import {
 import { useCallback, useState } from 'react';
 
 import { getUnreadCount } from '@/services/notification-api';
-
-const getLocalDate = (date: Date): string => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-}
+import { toIsoDate } from '@/utils/dates';
 
 export default function HomeScreen() {
   const {
@@ -41,7 +34,7 @@ export default function HomeScreen() {
     error: remindersError,
     reloadReminders,
   } = useReminders();
-  const today = getLocalDate(new Date());
+  const today = toIsoDate(new Date());
   const [unreadCount, setUnreadCount] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 

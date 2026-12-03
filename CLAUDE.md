@@ -16,7 +16,10 @@ The backend (Spring Boot REST API) lives in a separate repo: https://github.com/
 - Start the dev server: `npx expo start` (then `i` for iOS, `a` for Android, `w` for web)
 - Lint: `npx expo lint`
 - Typecheck: `npx tsc --noEmit`
-- No automated tests yet: run lint + typecheck and try the change in the app before calling it done.
+- Tests: `npm test` (Jest with the `jest-expo` preset + React Native Testing Library). Test files live in `__tests__/` and end in `-test.ts` / `-test.tsx`.
+- RNTL 14 follows React 19: `render` and `fireEvent` are async, so `await` them.
+- Keep pure helpers in `src/utils/` so they can be tested without rendering.
+- Before calling a change done: run tests + lint + typecheck and try it in the app.
 - The backend must be running (see its CLAUDE.md) for the app to load data.
 
 ## API base URL

@@ -2,40 +2,7 @@ import type { Reminder } from '@/services/reminder-api';
 import { Link } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 
-const formatRepeat = (reminder: Reminder): string | null => {
-  if (reminder.repeat === 'DAILY') {
-    return '↻ Every day';
-  }
-  if (reminder.repeat === 'WEEKLY') {
-    // "MONDAY" -> "Mon"
-    const days = reminder.days.map((d) => d[0] + d.slice(1, 3).toLowerCase());
-    return `↻ ${days.join(', ')}`;
-  }
-  return null;
-};
-
-const formatReminderTime = (time: string): string => {
-  return time.split('T')[1].slice(0, 5);
-};
-
-// "Tomorrow", or e.g. "Fri, 5 Dec" in the phone's language
-const formatReminderDay = (time: string): string => {
-  const [year, month, day] = time.split('T')[0].split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
-  if (date.toDateString() === tomorrow.toDateString()) {
-    return 'Tomorrow';
-  }
-
-  return date.toLocaleDateString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-};
+import { formatReminderDay, formatReminderTime, formatRepeat } from '@/utils/reminder-format';
 
 type ReminderCardProps = {
   reminder: Reminder;

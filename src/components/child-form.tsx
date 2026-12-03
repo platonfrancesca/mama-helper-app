@@ -1,5 +1,6 @@
 import type { Child } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
+import { toFormDate } from '@/utils/dates';
 import { useState } from 'react';
 import {
   StyleSheet,
@@ -8,12 +9,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
-// Server sends "2024-05-17", the form uses "17.05.2024"
-const toFormDate = (isoDate: string): string => {
-  const [year, month, day] = isoDate.split('-');
-  return `${day}.${month}.${year}`;
-};
 
 type ChildFormProps = {
   heading: string;
