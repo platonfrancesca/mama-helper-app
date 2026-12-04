@@ -1,3 +1,5 @@
+import { colors } from '@/constants/theme';
+import { Icon } from '@/components/icon';
 import { useChildren } from '@/contexts/children-context';
 import {
   deleteNotification,
@@ -140,7 +142,7 @@ export default function NotificationsScreen() {
       }
       ListEmptyComponent={
         <View style={styles.emptyCard}>
-          <Text style={styles.emptyEmoji}>🔔</Text>
+          <Icon name="bell" size={30} color={colors.secondary} style={styles.emptyIcon} />
           <Text style={styles.cardTitle}>All quiet</Text>
           <Text style={styles.cardText}>Your notifications will appear here.</Text>
         </View>
@@ -171,7 +173,7 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F3EA',
+    backgroundColor: colors.background,
   },
   content: {
     padding: 24,
@@ -184,22 +186,22 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chip: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
   selectedChip: {
     borderWidth: 2,
-    borderColor: '#71866B',
-    backgroundColor: '#DCE5D8',
+    borderColor: colors.secondary,
+    backgroundColor: colors.primaryTint,
   },
   chipText: {
     fontSize: 15,
-    color: '#536B55',
+    color: colors.primary,
   },
   error: {
-    color: '#B5523B',
+    color: colors.accent,
     fontSize: 14,
     marginBottom: 12,
   },
@@ -208,18 +210,18 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   markAllText: {
-    color: '#758B70',
+    color: colors.secondary,
     fontSize: 15,
     fontWeight: '600',
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     padding: 18,
     marginBottom: 10,
   },
   unreadCard: {
-    backgroundColor: '#DCE5D8',
+    backgroundColor: colors.primaryTint,
   },
   cardRow: {
     flexDirection: 'row',
@@ -229,44 +231,43 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#536B55',
+    backgroundColor: colors.primary,
     marginRight: 8,
   },
   cardTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#536B55',
+    color: colors.primary,
   },
   message: {
     fontSize: 15,
-    color: '#5D6D5C',
+    color: colors.onTint,
     marginTop: 6,
     lineHeight: 21,
   },
   time: {
     fontSize: 13,
-    color: '#938A7F',
+    color: colors.muted,
     marginTop: 8,
   },
   hint: {
     fontSize: 13,
-    color: '#A49A8D',
+    color: colors.muted,
     textAlign: 'center',
     marginTop: 8,
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     padding: 22,
     alignItems: 'center',
   },
-  emptyEmoji: {
-    fontSize: 30,
+  emptyIcon: {
     marginBottom: 12,
   },
   cardText: {
     fontSize: 14,
-    color: '#938A7F',
+    color: colors.muted,
     textAlign: 'center',
     marginTop: 8,
   },

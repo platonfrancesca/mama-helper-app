@@ -1,3 +1,4 @@
+import { colors } from '@/constants/theme';
 import { useChildren } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
 import { fromIsoDate, toIsoDate } from '@/utils/dates';
@@ -165,7 +166,7 @@ export function ReminderForm({
             <TextInput
                 style={styles.input}
                 placeholder="What do you need to remember?"
-                placeholderTextColor="#A49A8D"
+                placeholderTextColor={colors.muted}
                 value={title}
                 onChangeText={setTitle}
             />
@@ -174,7 +175,7 @@ export function ReminderForm({
             <TextInput
                 style={[styles.input, styles.descriptionInput]}
                 placeholder="Add some details..."
-                placeholderTextColor="#A49A8D"
+                placeholderTextColor={colors.muted}
                 value={description}
                 onChangeText={setDescription}
                 multiline
@@ -210,7 +211,7 @@ export function ReminderForm({
                 mode="date"
                 display={Platform.OS === 'ios' ? 'compact' : 'default'}
                 presentation="inline"
-                accentColor="#71866B"
+                accentColor={colors.secondary}
                 onValueChange={(event, date) => {
                     setSelectedDate(date);
                 }}
@@ -223,7 +224,7 @@ export function ReminderForm({
                 mode="time"
                 display={Platform.OS === 'ios' ? 'compact' : 'default'}
                 presentation="inline"
-                accentColor="#71866B"
+                accentColor={colors.secondary}
                 onValueChange={(event, time) => {
                     setSelectedTime(time);
                 }}
@@ -287,7 +288,7 @@ export function ReminderForm({
                                 mode="date"
                                 display={Platform.OS === 'ios' ? 'compact' : 'default'}
                                 presentation="inline"
-                                accentColor="#71866B"
+                                accentColor={colors.secondary}
                                 onValueChange={(event, date) => {
                                     setEndDate(date);
                                     setError('');
@@ -321,7 +322,7 @@ export function ReminderForm({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F7F3EA',
+        backgroundColor: colors.background,
         padding: 24,
         paddingTop: 80,
     },
@@ -333,34 +334,34 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 27,
         fontWeight: '600',
-        color: '#536B55',
+        color: colors.primary,
     },
     subtitle: {
         fontSize: 15,
-        color: '#887F73',
+        color: colors.muted,
         marginTop: 10,
         marginBottom: 25,
     },
     label: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#536B55',
+        color: colors.primary,
         marginBottom: 10,
         marginTop: 20,
     },
     input: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
         borderRadius: 14,
         padding: 16,
         fontSize: 16,
-        color: '#536B55',
+        color: colors.primary,
     },
     descriptionInput: {
         minHeight: 90,
         textAlignVertical: 'top',
     },
     childOption: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
         borderRadius: 14,
         padding: 16,
         marginBottom: 10,
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     chip: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
         borderRadius: 14,
         paddingVertical: 12,
         paddingHorizontal: 16,
@@ -380,30 +381,30 @@ const styles = StyleSheet.create({
         marginTop: 12,
     },
     dayChip: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
         borderRadius: 12,
         paddingVertical: 10,
         paddingHorizontal: 12,
     },
     dayText: {
         fontSize: 14,
-        color: '#536B55',
+        color: colors.primary,
     },
     selectedChild: {
         borderWidth: 2,
-        borderColor: '#71866B',
-        backgroundColor: '#DCE5D8',
+        borderColor: colors.secondary,
+        backgroundColor: colors.primaryTint,
     },
     childText: {
         fontSize: 16,
-        color: '#536B55',
+        color: colors.primary,
     },
     cardText: {
         fontSize: 14,
-        color: '#938A7F',
+        color: colors.muted,
     },
     button: {
-        backgroundColor: '#71866B',
+        backgroundColor: colors.secondary,
         padding: 17,
         borderRadius: 16,
         alignItems: 'center',
@@ -411,12 +412,12 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     buttonText: {
-        color: '#FFFFFF',
+        color: colors.onPrimary,
         fontSize: 16,
         fontWeight: '600',
     },
     error: {
-        color: '#C0392B',
+        color: colors.danger,
         fontSize: 14,
         marginTop: 10,
     },

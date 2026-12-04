@@ -13,7 +13,7 @@ export default function AddChildScreen() {
 
   return (
     <ChildForm
-      heading="Add your little one 🌷"
+      heading="Add your little one"
       subtitle="Let’s create a profile for your child."
       submitLabel="Save Child"
       onSubmit={handleSubmit}

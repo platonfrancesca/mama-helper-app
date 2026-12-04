@@ -1,3 +1,5 @@
+import { colors } from '@/constants/theme';
+import { Icon } from '@/components/icon';
 import { ReminderCard } from '@/components/reminder-card';
 import { useChildren } from '@/contexts/children-context';
 import { useReminders } from '@/contexts/reminders-context';
@@ -16,10 +18,12 @@ import {
   Link,
   useFocusEffect
 } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useState } from 'react';
 
 import { getUnreadCount } from '@/services/notification-api';
 import { toIsoDate } from '@/utils/dates';
+import { formatLongDate, getGreeting, getTodaySummary } from '@/utils/home-text';
 
 export default function HomeScreen() {
   const {
@@ -34,7 +38,9 @@ export default function HomeScreen() {
     error: remindersError,
     reloadReminders,
   } = useReminders();
-  const today = toIsoDate(new Date());
+  const insets = useSafeAreaInsets();
+  const now = new Date();
+  const today = toIsoDate(now);
   const [unreadCount, setUnreadCount] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -81,15 +87,17 @@ export default function HomeScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.content}
+      // Below the status bar / Dynamic Island on every iPhone, plus breathing room
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 32 }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      {/* Header */}
-      <View style={styles.headerRow}>
-        <Text style={styles.greeting}>Good morning, Mama 🌷</Text>
+      {/* Header: greeting and date centered, bell pinned to the right */}
+      <View style={styles.header}>
+        <Text style={styles.greeting}>{getGreeting(now)}</Text>
+        <Text style={styles.subtitle}>{formatLongDate(now)}</Text>
         <Link href="/notifications" asChild>
           <Pressable style={styles.bell}>
-            <Text style={styles.bellIcon}>🔔</Text>
+            <Icon name="bell" size={26} />
             {unreadCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{unreadCount}</Text>
@@ -98,27 +106,12 @@ export default function HomeScreen() {
           </Pressable>
         </Link>
       </View>
-      <Text style={styles.subtitle}>
-        Take a breath. We’ve got this.
-      </Text>
-
-      {/* Welcome card */}
-      <View style={styles.welcomeCard}>
-        <Text style={styles.welcomeTitle}>
-          A little help for your day
-        </Text>
-        <Text style={styles.welcomeText}>
-          Keep your family organized and enjoy
-          more of the little moments.
-        </Text>
-        <Text style={styles.heart}>♡</Text>
-      </View>
 
       {loading ? (
-        <ActivityIndicator style={styles.spinner} size="large" color="#758B70" />
+        <ActivityIndicator style={styles.spinner} size="large" color={colors.secondary} />
       ) : error ? (
         <View style={styles.emptyCard}>
-          <Text style={styles.emptyEmoji}>🔌</Text>
+          <Icon name="offline" size={30} color={colors.secondary} style={styles.emptyIcon} />
           <Text style={styles.cardTitle}>Couldn’t reach the server</Text>
           <Text style={styles.cardText}>{error}</Text>
           <Pressable style={styles.retryButton} onPress={reloadAll}>
@@ -127,6 +120,14 @@ export default function HomeScreen() {
         </View>
       ) : (
         <>
+          {/* One-line summary of today */}
+          <View style={styles.summaryCard}>
+            <Icon name="clock" size={22} color={colors.onTint} />
+            <Text style={styles.summaryText}>
+              {getTodaySummary(todaysReminders.map((r) => r.time), now)}
+            </Text>
+          </View>
+
           {/* Children section */}
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>My children</Text>
@@ -139,7 +140,7 @@ export default function HomeScreen() {
 
           {children.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyEmoji}>🧸</Text>
+              <Icon name="child" size={30} color={colors.secondary} style={styles.emptyIcon} />
               <Text style={styles.cardTitle}>
                 Your little ones
               </Text>
@@ -156,7 +157,7 @@ export default function HomeScreen() {
               >
                 {/* Plain style: Link's Slot drops function styles */}
                 <TouchableOpacity style={styles.emptyCard} activeOpacity={0.7}>
-                  <Text style={styles.emptyEmoji}>🧸</Text>
+                  <Icon name="child" size={30} color={colors.secondary} style={styles.emptyIcon} />
                   <Text style={styles.cardTitle}>{child.name}</Text>
                   <Text style={styles.cardText}>
                     Date of birth: {child.dateOfBirth}
@@ -179,7 +180,7 @@ export default function HomeScreen() {
 
           {todaysReminders.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyEmoji}>🌿</Text>
+              <Icon name="clock" size={30} color={colors.secondary} style={styles.emptyIcon} />
               <Text style={styles.cardTitle}>
                 Nothing planned yet
               </Text>
@@ -206,11 +207,6 @@ export default function HomeScreen() {
           )}
         </>
       )}
-
-      {/* Footer */}
-      <Text style={styles.footer}>
-        Made with love, for busy mamas ♡
-      </Text>
     </ScrollView>
   );
 }
@@ -218,23 +214,20 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F3EA',
+    backgroundColor: colors.background,
   },
   content: {
     padding: 24,
-    paddingTop: 65,
     paddingBottom: 40,
   },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  header: {
     alignItems: 'center',
   },
   bell: {
-    padding: 4,
-  },
-  bellIcon: {
-    fontSize: 24,
+    position: 'absolute',
+    right: -9, // line the icon up with the cards below
+    top: -5,
+    padding: 9, // 26 + 2*9 = 44pt tap target
   },
   badge: {
     position: 'absolute',
@@ -244,46 +237,40 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: '#B5523B',
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
-    color: '#FFFFFF',
+    color: colors.onPrimary,
     fontSize: 11,
     fontWeight: '700',
   },
   greeting: {
     fontSize: 27,
     fontWeight: '600',
-    color: '#536B55',
+    color: colors.primary,
   },
   subtitle: {
     fontSize: 15,
-    color: '#887F73',
+    color: colors.muted,
     marginTop: 8,
   },
-  welcomeCard: {
-    backgroundColor: '#DCE5D8',
-    padding: 24,
-    borderRadius: 22,
-    marginTop: 30,
+  summaryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.primaryTint,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    borderRadius: 18,
+    marginTop: 24,
   },
-  welcomeTitle: {
-    fontSize: 21,
+  summaryText: {
+    flex: 1,
+    fontSize: 16,
     fontWeight: '600',
-    color: '#405844',
-  },
-  welcomeText: {
-    fontSize: 15,
-    color: '#5D6D5C',
-    lineHeight: 23,
-    marginTop: 12,
-  },
-  heart: {
-    fontSize: 30,
-    color: '#71866B',
-    marginTop: 10,
+    color: colors.onTint,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -295,34 +282,33 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 21,
     fontWeight: '600',
-    color: '#536B55',
+    color: colors.primary,
     marginTop: 30,
     marginBottom: 14,
   },
   addText: {
-    color: '#758B70',
+    color: colors.secondary,
     fontSize: 15,
     fontWeight: '600',
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     padding: 22,
     alignItems: 'center',
     marginBottom: 8,
   },
-  emptyEmoji: {
-    fontSize: 30,
+  emptyIcon: {
     marginBottom: 12,
   },
   cardTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#536B55',
+    color: colors.primary,
   },
   cardText: {
     fontSize: 14,
-    color: '#938A7F',
+    color: colors.muted,
     textAlign: 'center',
     marginTop: 8,
     lineHeight: 21,
@@ -332,20 +318,14 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: 16,
-    backgroundColor: '#758B70',
+    backgroundColor: colors.secondary,
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 22,
   },
   retryText: {
-    color: '#FFFFFF',
+    color: colors.onPrimary,
     fontSize: 15,
     fontWeight: '600',
-  },
-  footer: {
-    textAlign: 'center',
-    color: '#A49A8D',
-    fontSize: 13,
-    marginTop: 40,
   },
 });

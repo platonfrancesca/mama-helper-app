@@ -1,3 +1,4 @@
+import { colors } from '@/constants/theme';
 import type { Child } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
 import { toFormDate } from '@/utils/dates';
@@ -125,7 +126,7 @@ export function ChildForm({
       <TextInput
         style={styles.input}
         placeholder="Enter name"
-        placeholderTextColor="#A49A8D"
+        placeholderTextColor={colors.muted}
         value={name}
         onChangeText={(text) => {
           setName(text);
@@ -139,7 +140,7 @@ export function ChildForm({
       <TextInput
         style={styles.input}
         placeholder="DD.MM.YYYY"
-        placeholderTextColor="#A49A8D"
+        placeholderTextColor={colors.muted}
         value={dateOfBirth}
         onChangeText={(text) => {
           setDateOfBirth(text);
@@ -172,49 +173,49 @@ export function ChildForm({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F3EA',
+    backgroundColor: colors.background,
     padding: 24,
     paddingTop: 80,
   },
   title: {
     fontSize: 27,
     fontWeight: '600',
-    color: '#536B55',
+    color: colors.primary,
   },
   subtitle: {
     fontSize: 15,
-    color: '#887F73',
+    color: colors.muted,
     marginTop: 10,
     marginBottom: 35,
   },
   label: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#536B55',
+    color: colors.primary,
     marginBottom: 10,
     marginTop: 20,
   },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 16,
     fontSize: 16,
-    color: '#536B55',
+    color: colors.primary,
   },
   button: {
-    backgroundColor: '#71866B',
+    backgroundColor: colors.secondary,
     padding: 17,
     borderRadius: 16,
     alignItems: 'center',
     marginTop: 40,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
   error: {
-    color: '#C0392B',
+    color: colors.danger,
     fontSize: 14,
     marginTop: 10,
   },

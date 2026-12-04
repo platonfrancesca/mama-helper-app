@@ -14,7 +14,7 @@ export default function AddReminderScreen() {
 
     return (
         <ReminderForm
-            heading="Create a reminder 🌷"
+            heading="Create a reminder"
             subtitle="A little reminder to make your day easier."
             submitLabel="Create Reminder"
             onSubmit={handleSubmit}

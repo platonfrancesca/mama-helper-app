@@ -1,3 +1,4 @@
+import { colors } from '@/constants/theme';
 import type { Reminder } from '@/services/reminder-api';
 import { Link } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
@@ -50,7 +51,7 @@ export function ReminderCard({ reminder, showDay = false }: ReminderCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     padding: 22,
     alignItems: 'center',
@@ -59,11 +60,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#536B55',
+    color: colors.primary,
   },
   text: {
     fontSize: 14,
-    color: '#938A7F',
+    color: colors.muted,
     textAlign: 'center',
     marginTop: 8,
     lineHeight: 21,

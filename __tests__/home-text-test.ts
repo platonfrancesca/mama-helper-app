@@ -1,0 +1,48 @@
+import { formatLongDate, getGreeting, getTodaySummary } from '@/utils/home-text';
+
+// Months are 0-based in new Date(year, month, day, hour, minute)
+const at = (hour: number, minute = 0) => new Date(2026, 11, 4, hour, minute);
+
+describe('getGreeting', () => {
+  it.each([
+    [0, 'Good morning'],
+    [9, 'Good morning'],
+    [11, 'Good morning'],
+    [12, 'Good afternoon'],
+    [17, 'Good afternoon'],
+    [18, 'Good evening'],
+    [23, 'Good evening'],
+  ])('at %i:00 says %s', (hour, expected) => {
+    expect(getGreeting(at(hour))).toBe(expected);
+  });
+});
+
+describe('formatLongDate', () => {
+  it('shows weekday, day and month', () => {
+    expect(formatLongDate(at(9))).toBe('Friday, 4 December');
+  });
+});
+
+describe('getTodaySummary', () => {
+  const times = ['2026-12-04T08:00:00', '2026-12-04T10:30:00'];
+
+  it('says nothing is planned when there are no reminders', () => {
+    expect(getTodaySummary([], at(9))).toBe('Nothing planned today');
+  });
+
+  it('shows the count and the next time', () => {
+    expect(getTodaySummary(times, at(9))).toBe('2 reminders today, next at 10:30');
+  });
+
+  it('uses singular for one reminder', () => {
+    expect(getTodaySummary(['2026-12-04T10:30:00'], at(9))).toBe('1 reminder today, next at 10:30');
+  });
+
+  it('counts a reminder at the current minute as next', () => {
+    expect(getTodaySummary(times, at(10, 30))).toBe('2 reminders today, next at 10:30');
+  });
+
+  it('says none left when all times have passed', () => {
+    expect(getTodaySummary(times, at(20))).toBe('2 reminders today, none left');
+  });
+});

@@ -1,3 +1,4 @@
+import { colors } from '@/constants/theme';
 import { ReminderForm } from '@/components/reminder-form';
 import { useReminders } from '@/contexts/reminders-context';
 import type { NewReminder } from '@/services/reminder-api';
@@ -54,7 +55,7 @@ export default function EditReminderScreen() {
 
     return (
         <ReminderForm
-            heading="Edit reminder ✏️"
+            heading="Edit reminder"
             subtitle="Change what you need and save."
             submitLabel="Save Changes"
             initialReminder={reminder}
@@ -78,23 +79,23 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#F7F3EA',
+        backgroundColor: colors.background,
     },
     deleteButton: {
         padding: 17,
         borderRadius: 16,
         alignItems: 'center',
         borderWidth: 1.5,
-        borderColor: '#C0392B',
+        borderColor: colors.danger,
         marginTop: 10,
     },
     deleteText: {
-        color: '#C0392B',
+        color: colors.danger,
         fontSize: 16,
         fontWeight: '600',
     },
     notFoundText: {
         fontSize: 16,
-        color: '#887F73',
+        color: colors.muted,
     },
 });
