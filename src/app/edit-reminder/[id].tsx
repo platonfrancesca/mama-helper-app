@@ -1,12 +1,15 @@
-import { colors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { ReminderForm } from '@/components/reminder-form';
 import { useReminders } from '@/contexts/reminders-context';
 import type { NewReminder } from '@/services/reminder-api';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function EditReminderScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
     // Route params are always strings
     const { id } = useLocalSearchParams<{ id: string }>();
     const reminderId = Number(id);
@@ -74,7 +77,7 @@ export default function EditReminderScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     notFound: {
         flex: 1,
         alignItems: 'center',
@@ -82,20 +85,20 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background,
     },
     deleteButton: {
-        padding: 17,
-        borderRadius: 16,
+        padding: spacing.lg,
+        borderRadius: radius.lg,
         alignItems: 'center',
         borderWidth: 1.5,
         borderColor: colors.danger,
-        marginTop: 10,
+        marginTop: spacing.md,
     },
     deleteText: {
         color: colors.danger,
-        fontSize: 16,
+        fontSize: fontSize.body,
         fontWeight: '600',
     },
     notFoundText: {
-        fontSize: 16,
+        fontSize: fontSize.body,
         color: colors.muted,
     },
 });

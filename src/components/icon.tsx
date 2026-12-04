@@ -1,4 +1,4 @@
-import { colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { SymbolView } from 'expo-symbols';
 import type { StyleProp, ViewStyle } from 'react-native';
 
@@ -12,6 +12,7 @@ const ICONS = {
   child: { ios: 'figure.child', android: 'child_care', web: 'child_care' },
   clock: { ios: 'clock', android: 'schedule', web: 'schedule' },
   offline: { ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' },
+  add: { ios: 'plus', android: 'add', web: 'add' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
@@ -23,12 +24,13 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Icon({ name, size = 24, color = colors.primary, style }: Props) {
+export function Icon({ name, size = 24, color, style }: Props) {
+  const { colors } = useTheme();
   return (
     <SymbolView
       name={ICONS[name]}
       size={size}
-      tintColor={color}
+      tintColor={color ?? colors.primary}
       style={[{ width: size, height: size }, style]}
     />
   );

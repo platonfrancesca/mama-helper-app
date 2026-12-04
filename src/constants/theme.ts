@@ -4,7 +4,7 @@
  * so a future palette change only touches this file.
  * Contrast ratios are against the background each color is used on.
  */
-export const colors = {
+export const lightColors = {
   // Greens
   primary: '#2F4D36', // headings, main text (9.3:1 on background)
   secondary: '#3E6347', // buttons, selected borders, spinner, picker accent (6.8:1 with white)
@@ -20,4 +20,53 @@ export const colors = {
   // Status
   danger: '#B3261E', // validation and connection errors
   accent: '#B4462A', // unread badge, attention
+} as const;
+
+/** Same names, night values ("Softer night": dark grey-green instead of near-black). Contrast checked like the light set. */
+export const darkColors: ThemeColors = {
+  primary: '#D2E8D2',
+  secondary: '#ABD3B0',
+  primaryTint: '#36493B',
+  onTint: '#E0F0DE',
+
+  background: '#1E2621',
+  surface: '#2A352D',
+  onPrimary: '#10241A', // dark text on the light green button
+  muted: '#C0BAAF',
+
+  danger: '#FFA59B',
+  accent: '#F5B094',
+};
+
+// Every color set must have exactly the same names (TypeScript checks it)
+export type ThemeColors = { [K in keyof typeof lightColors]: string };
+
+/**
+ * Spacing scale for padding, margin and gap. Using a few fixed steps
+ * (instead of any number) is what makes screens line up and feel calm.
+ */
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+  xxxl: 40,
+} as const;
+
+/** Corner radius scale. */
+export const radius = {
+  md: 14, // inputs, small buttons, chips
+  lg: 20, // cards
+} as const;
+
+/** Text size scale: one name per role instead of a number in every StyleSheet. */
+export const fontSize = {
+  title: 28, // screen titles, home greeting
+  heading: 21, // section titles
+  cardTitle: 17,
+  body: 16,
+  caption: 14, // secondary text
+  small: 13,
 } as const;

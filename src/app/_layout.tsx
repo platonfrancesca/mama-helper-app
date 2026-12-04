@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme';
 import { ChildrenProvider } from '@/contexts/children-context';
 import { RemindersProvider } from '@/contexts/reminders-context';
 import { setUpNotificationHandler } from '@/services/local-notifications';
@@ -14,6 +15,16 @@ setUpNotificationHandler();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const { colors } = useTheme();
+  // Form screens show their own big heading, so their bar only has a back arrow
+  // and blends into the page. Home and Notifications keep the default bar.
+  const formHeader = {
+    title: '',
+    headerStyle: { backgroundColor: colors.background },
+    headerShadowVisible: false,
+    headerTintColor: colors.primary,
+    headerBackButtonDisplayMode: 'minimal' as const,
+  };
   const router = useRouter();
   // The notification the user last tapped (also works when the tap opened the app)
   const lastResponse = Notifications.useLastNotificationResponse();
@@ -37,10 +48,10 @@ export default function RootLayout() {
           <AnimatedSplashOverlay />
           <Stack screenOptions={{ headerShown: true }}>
             <Stack.Screen name="(tabs)" options={{ headerTitle: '' }} />
-            <Stack.Screen name="add-child" />
-            <Stack.Screen name="edit-child/[id]" options={{ title: 'Edit child' }} />
-            <Stack.Screen name="add-reminder" />
-            <Stack.Screen name="edit-reminder/[id]" options={{ title: 'Edit reminder' }} />
+            <Stack.Screen name="add-child" options={formHeader} />
+            <Stack.Screen name="edit-child/[id]" options={formHeader} />
+            <Stack.Screen name="add-reminder" options={formHeader} />
+            <Stack.Screen name="edit-reminder/[id]" options={formHeader} />
             <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           </Stack>
         </RemindersProvider>

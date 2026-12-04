@@ -1,4 +1,6 @@
-import { colors } from '@/constants/theme';
+import { useMemo } from 'react';
+import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { Reminder } from '@/services/reminder-api';
 import { Link } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
@@ -13,6 +15,8 @@ type ReminderCardProps = {
 
 // Tapping the card opens Edit reminder
 export function ReminderCard({ reminder, showDay = false }: ReminderCardProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const repeatText = formatRepeat(reminder);
 
   return (
@@ -49,24 +53,24 @@ export function ReminderCard({ reminder, showDay = false }: ReminderCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 22,
+    borderRadius: radius.lg,
+    padding: spacing.xl,
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   title: {
-    fontSize: 17,
+    fontSize: fontSize.cardTitle,
     fontWeight: '600',
     color: colors.primary,
   },
   text: {
-    fontSize: 14,
+    fontSize: fontSize.caption,
     color: colors.muted,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
     lineHeight: 21,
   },
 });

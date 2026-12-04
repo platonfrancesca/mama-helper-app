@@ -1,9 +1,12 @@
-import { colors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { Child } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
-import { toFormDate } from '@/utils/dates';
-import { useState } from 'react';
+import { fromIsoDate, toFormDate, toIsoDate } from '@/utils/dates';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
+import { useMemo, useState } from 'react';
 import {
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -30,45 +33,19 @@ export function ChildForm({
   onSubmit,
   children: footer,
 }: ChildFormProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [name, setName] = useState(initialChild?.name ?? '');
-  const [dateOfBirth, setDateOfBirth] = useState(
-    initialChild ? toFormDate(initialChild.dateOfBirth) : ''
+  // A real Date for the calendar; today for a new child
+  const [birthDate, setBirthDate] = useState<Date>(
+    initialChild ? fromIsoDate(initialChild.dateOfBirth) : new Date()
   );
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
-  const isValidDate = (date: string) => {
-    const dateRegex = /^(\d{2})\.(\d{2})\.(\d{4})$/;
-
-    const match = date.match(dateRegex);
-
-    if (!match) {
-      return false;
-    }
-
-    const day = Number(match[1]);
-    const month = Number(match[2]);
-    const year = Number(match[3]);
-
-    const parsedDate = new Date(year, month - 1, day);
-
-    const isRealDate =
-      parsedDate.getFullYear() === year &&
-      parsedDate.getMonth() === month - 1 &&
-      parsedDate.getDate() === day;
-
-    if (!isRealDate) {
-      return false;
-    }
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    return parsedDate <= today;
-  };
-
-  const validateForm = (name: string, date: string) => {
+  // The calendar can only give a real, past date, so only the name needs checking
+  const validateForm = (name: string) => {
     setError('');
 
     if (!name.trim()) {
@@ -76,21 +53,11 @@ export function ChildForm({
       return false;
     }
 
-    if (!date.trim()) {
-      setError("Please enter child's date of birth.");
-      return false;
-    }
-
-    if (!isValidDate(date.trim())) {
-      setError("Please enter a valid date in DD.MM.YYYY format.");
-      return false;
-    }
-
     return true;
   }
 
   const handleSave = async () => {
-    if (!validateForm(name.trim(), dateOfBirth.trim())) {
+    if (!validateForm(name.trim())) {
       return;
     }
 
@@ -99,7 +66,8 @@ export function ChildForm({
 
       await onSubmit({
         name: name.trim(),
-        dateOfBirth: dateOfBirth.trim(),
+        // The API expects "17.05.2024"
+        dateOfBirth: toFormDate(toIsoDate(birthDate)),
       });
     } catch (error) {
       console.error('Error while saving child: ', error);
@@ -137,17 +105,21 @@ export function ChildForm({
       {fieldErrors.name ? <Text style={styles.error}>{fieldErrors.name}</Text> : null}
 
       <Text style={styles.label}>Date of birth</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="DD.MM.YYYY"
-        placeholderTextColor={colors.muted}
-        value={dateOfBirth}
-        onChangeText={(text) => {
-          setDateOfBirth(text);
-          setError('');
-          setFieldErrors(({ dateOfBirth, ...rest }) => rest);
-        }}
-      />
+      <View style={styles.dateRow}>
+        <DateTimePicker
+          value={birthDate}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'compact' : 'default'}
+          presentation="inline"
+          maximumDate={new Date()}
+          accentColor={colors.secondary}
+          onValueChange={(event, date) => {
+            setBirthDate(date);
+            setError('');
+            setFieldErrors(({ dateOfBirth, ...rest }) => rest);
+          }}
+        />
+      </View>
       {fieldErrors.dateOfBirth ? <Text style={styles.error}>{fieldErrors.dateOfBirth}</Text> : null}
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -170,53 +142,56 @@ export function ChildForm({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    padding: 24,
-    paddingTop: 80,
+    padding: spacing.xl,
+    paddingTop: spacing.xl, // space under the navigation bar
   },
   title: {
-    fontSize: 27,
+    fontSize: fontSize.title,
     fontWeight: '600',
     color: colors.primary,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: fontSize.body,
     color: colors.muted,
-    marginTop: 10,
-    marginBottom: 35,
+    marginTop: spacing.md,
+    marginBottom: spacing.xxxl,
   },
   label: {
-    fontSize: 15,
+    fontSize: fontSize.body,
     fontWeight: '600',
     color: colors.primary,
-    marginBottom: 10,
-    marginTop: 20,
+    marginBottom: spacing.md,
+    marginTop: spacing.xl,
   },
   input: {
     backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 16,
-    fontSize: 16,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    fontSize: fontSize.body,
     color: colors.primary,
+  },
+  dateRow: {
+    alignItems: 'flex-start', // keep the compact iOS picker its natural size
   },
   button: {
     backgroundColor: colors.secondary,
-    padding: 17,
-    borderRadius: 16,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
     alignItems: 'center',
-    marginTop: 40,
+    marginTop: spacing.xxxl,
   },
   buttonText: {
     color: colors.onPrimary,
-    fontSize: 16,
+    fontSize: fontSize.body,
     fontWeight: '600',
   },
   error: {
     color: colors.danger,
-    fontSize: 14,
-    marginTop: 10,
+    fontSize: fontSize.caption,
+    marginTop: spacing.md,
   },
 });

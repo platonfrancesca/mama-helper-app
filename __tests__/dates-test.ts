@@ -1,4 +1,4 @@
-import { fromIsoDate, toFormDate, toIsoDate } from '@/utils/dates';
+import { formatAge, fromIsoDate, toFormDate, toIsoDate } from '@/utils/dates';
 
 describe('toIsoDate', () => {
   it('pads month and day with zeros', () => {
@@ -25,5 +25,26 @@ describe('fromIsoDate', () => {
 describe('toFormDate', () => {
   it('turns "2024-05-17" into "17.05.2024"', () => {
     expect(toFormDate('2024-05-17')).toBe('17.05.2024');
+  });
+});
+
+describe('formatAge', () => {
+  const today = new Date(2026, 11, 4); // 4 December 2026
+
+  it.each([
+    ['2026-12-04', '0 days'],
+    ['2026-12-03', '1 day'],
+    ['2026-11-29', '5 days'],
+    ['2026-11-13', '3 weeks'],
+    ['2026-11-04', '1 month'],
+    ['2026-11-05', '4 weeks'], // one day short of a month
+    ['2026-04-04', '8 months'],
+    ['2025-12-04', '1 year'],
+    ['2025-12-05', '11 months'], // birthday is tomorrow
+    ['2024-11-04', '2 years, 1 month'],
+    ['2024-08-01', '2 years, 4 months'],
+    ['2026-12-10', 'Not born yet'],
+  ])('born %s is %s', (dateOfBirth, expected) => {
+    expect(formatAge(dateOfBirth, today)).toBe(expected);
   });
 });

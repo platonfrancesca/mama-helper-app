@@ -1,4 +1,5 @@
-import { colors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { Icon } from '@/components/icon';
 import { useChildren } from '@/contexts/children-context';
 import {
@@ -9,7 +10,7 @@ import {
   type Notification,
 } from '@/services/notification-api';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -27,6 +28,8 @@ const formatCreatedAt = (createdAt: string): string => {
 };
 
 export default function NotificationsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { children } = useChildren();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -170,26 +173,26 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
   content: {
-    padding: 24,
-    paddingBottom: 40,
+    padding: spacing.xl,
+    paddingBottom: spacing.xxxl,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 16,
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
   },
   chip: {
     backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
   selectedChip: {
     borderWidth: 2,
@@ -197,28 +200,28 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
   },
   chipText: {
-    fontSize: 15,
+    fontSize: fontSize.body,
     color: colors.primary,
   },
   error: {
     color: colors.accent,
-    fontSize: 14,
-    marginBottom: 12,
+    fontSize: fontSize.caption,
+    marginBottom: spacing.md,
   },
   markAll: {
     alignSelf: 'flex-end',
-    marginBottom: 14,
+    marginBottom: spacing.lg,
   },
   markAllText: {
     color: colors.secondary,
-    fontSize: 15,
+    fontSize: fontSize.body,
     fontWeight: '600',
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 10,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
   },
   unreadCard: {
     backgroundColor: colors.primaryTint,
@@ -232,43 +235,43 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
     backgroundColor: colors.primary,
-    marginRight: 8,
+    marginRight: spacing.sm,
   },
   cardTitle: {
-    fontSize: 17,
+    fontSize: fontSize.cardTitle,
     fontWeight: '600',
     color: colors.primary,
   },
   message: {
-    fontSize: 15,
+    fontSize: fontSize.body,
     color: colors.onTint,
-    marginTop: 6,
+    marginTop: spacing.sm,
     lineHeight: 21,
   },
   time: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.muted,
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   hint: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.muted,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   emptyCard: {
     backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 22,
+    borderRadius: radius.lg,
+    padding: spacing.xl,
     alignItems: 'center',
   },
   emptyIcon: {
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   cardText: {
-    fontSize: 14,
+    fontSize: fontSize.caption,
     color: colors.muted,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
 });

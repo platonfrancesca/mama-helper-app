@@ -1,4 +1,5 @@
-import { colors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { Icon } from '@/components/icon';
 import { ReminderCard } from '@/components/reminder-card';
 import { useChildren } from '@/contexts/children-context';
@@ -19,10 +20,10 @@ import {
   useFocusEffect
 } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { getUnreadCount } from '@/services/notification-api';
-import { toIsoDate } from '@/utils/dates';
+import { formatAge, toIsoDate } from '@/utils/dates';
 import { formatLongDate, getGreeting, getTodaySummary } from '@/utils/home-text';
 
 export default function HomeScreen() {
@@ -39,6 +40,9 @@ export default function HomeScreen() {
     reloadReminders,
   } = useReminders();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  // Rebuild the styles only when the colors change (light <-> dark)
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const now = new Date();
   const today = toIsoDate(now);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -132,8 +136,9 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>My children</Text>
             <Link href="/add-child" asChild>
-              <Pressable>
-                <Text style={styles.addText}>+ Add</Text>
+              <Pressable style={styles.addButton} hitSlop={8}>
+                <Icon name="add" size={18} color={colors.onTint} />
+                <Text style={styles.addText}>Add</Text>
               </Pressable>
             </Link>
           </View>
@@ -156,12 +161,14 @@ export default function HomeScreen() {
                 asChild
               >
                 {/* Plain style: Link's Slot drops function styles */}
-                <TouchableOpacity style={styles.emptyCard} activeOpacity={0.7}>
-                  <Icon name="child" size={30} color={colors.secondary} style={styles.emptyIcon} />
-                  <Text style={styles.cardTitle}>{child.name}</Text>
-                  <Text style={styles.cardText}>
-                    Date of birth: {child.dateOfBirth}
-                  </Text>
+                <TouchableOpacity style={styles.childCard} activeOpacity={0.7}>
+                  <View style={styles.avatar}>
+                    <Text style={styles.avatarText}>{child.name.charAt(0).toUpperCase()}</Text>
+                  </View>
+                  <View style={styles.childInfo}>
+                    <Text style={styles.cardTitle}>{child.name}</Text>
+                    <Text style={styles.childAge}>{formatAge(child.dateOfBirth, now)}</Text>
+                  </View>
                 </TouchableOpacity>
               </Link>
             ))
@@ -172,8 +179,9 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>Today’s reminders</Text>
 
             <Link href="/add-reminder" asChild>
-              <Pressable>
-                <Text style={styles.addText}>+ Add</Text>
+              <Pressable style={styles.addButton} hitSlop={8}>
+                <Icon name="add" size={18} color={colors.onTint} />
+                <Text style={styles.addText}>Add</Text>
               </Pressable>
             </Link>
           </View>
@@ -211,14 +219,16 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+// A function instead of a constant: StyleSheet.create runs once when the file
+// loads, before we know if the phone is in dark mode.
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
   content: {
-    padding: 24,
-    paddingBottom: 40,
+    padding: spacing.xl,
+    paddingBottom: spacing.xxxl,
   },
   header: {
     alignItems: 'center',
@@ -236,7 +246,7 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
@@ -247,28 +257,28 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   greeting: {
-    fontSize: 27,
+    fontSize: fontSize.title,
     fontWeight: '600',
     color: colors.primary,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: fontSize.body,
     color: colors.muted,
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   summaryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
     backgroundColor: colors.primaryTint,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-    borderRadius: 18,
-    marginTop: 24,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    marginTop: spacing.xl,
   },
   summaryText: {
     flex: 1,
-    fontSize: 16,
+    fontSize: fontSize.body,
     fontWeight: '600',
     color: colors.onTint,
   },
@@ -276,56 +286,95 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 32,
-    marginBottom: 14,
+    marginTop: spacing.xxl,
+    marginBottom: spacing.lg,
   },
   sectionTitle: {
-    fontSize: 21,
+    fontSize: fontSize.heading,
     fontWeight: '600',
     color: colors.primary,
-    marginTop: 30,
-    marginBottom: 14,
+    marginTop: spacing.xxl,
+    marginBottom: spacing.lg,
+  },
+  addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: 36, // plus hitSlop 8 above and below = 52pt touch area
+    paddingHorizontal: spacing.md,
+    borderRadius: 999, // pill
+    backgroundColor: colors.primaryTint,
   },
   addText: {
-    color: colors.secondary,
-    fontSize: 15,
+    color: colors.onTint,
+    fontSize: fontSize.body,
     fontWeight: '600',
   },
   emptyCard: {
     backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 22,
+    borderRadius: radius.lg,
+    padding: spacing.xl,
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
+  },
+  childCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primaryTint,
+  },
+  avatarText: {
+    fontSize: fontSize.heading,
+    fontWeight: '600',
+    color: colors.onTint,
+  },
+  childInfo: {
+    flex: 1,
+  },
+  childAge: {
+    fontSize: fontSize.caption,
+    color: colors.muted,
+    marginTop: spacing.xs,
   },
   emptyIcon: {
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   cardTitle: {
-    fontSize: 17,
+    fontSize: fontSize.cardTitle,
     fontWeight: '600',
     color: colors.primary,
   },
   cardText: {
-    fontSize: 14,
+    fontSize: fontSize.caption,
     color: colors.muted,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
     lineHeight: 21,
   },
   spinner: {
-    marginTop: 40,
+    marginTop: spacing.xxxl,
   },
   retryButton: {
-    marginTop: 16,
+    marginTop: spacing.lg,
     backgroundColor: colors.secondary,
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 22,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
   },
   retryText: {
     color: colors.onPrimary,
-    fontSize: 15,
+    fontSize: fontSize.body,
     fontWeight: '600',
   },
 });

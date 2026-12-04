@@ -1,15 +1,16 @@
-import { colors } from '@/constants/theme';
+import { fontSize, radius, spacing, type ThemeColors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useChildren } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
-import { fromIsoDate, toIsoDate } from '@/utils/dates';
 import type {
     DayOfWeek,
     NewReminder,
     Reminder,
     RepeatPattern
 } from '@/services/reminder-api';
+import { fromIsoDate, toIsoDate } from '@/utils/dates';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     Platform,
     ScrollView,
@@ -55,6 +56,8 @@ export function ReminderForm({
     onSubmit,
     children: footer,
 }: ReminderFormProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
     const { children } = useChildren();
 
     // Date-time without offset is parsed as local time
@@ -319,41 +322,41 @@ export function ReminderForm({
     );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.background,
-        padding: 24,
-        paddingTop: 80,
+        padding: spacing.xl,
+        paddingTop: spacing.sm, // space under the navigation bar
     },
     content: {
-        padding: 24,
-        paddingTop: 80,
+        padding: spacing.xl,
+        paddingTop: spacing.xl, // space under the navigation bar
         paddingBottom: 50,
     },
     title: {
-        fontSize: 27,
+        fontSize: fontSize.title,
         fontWeight: '600',
         color: colors.primary,
     },
     subtitle: {
-        fontSize: 15,
+        fontSize: fontSize.body,
         color: colors.muted,
-        marginTop: 10,
-        marginBottom: 25,
+        marginTop: spacing.md,
+        marginBottom: spacing.xxl,
     },
     label: {
-        fontSize: 15,
+        fontSize: fontSize.body,
         fontWeight: '600',
         color: colors.primary,
-        marginBottom: 10,
-        marginTop: 20,
+        marginBottom: spacing.md,
+        marginTop: spacing.xl,
     },
     input: {
         backgroundColor: colors.surface,
-        borderRadius: 14,
-        padding: 16,
-        fontSize: 16,
+        borderRadius: radius.md,
+        padding: spacing.lg,
+        fontSize: fontSize.body,
         color: colors.primary,
     },
     descriptionInput: {
@@ -362,32 +365,32 @@ const styles = StyleSheet.create({
     },
     childOption: {
         backgroundColor: colors.surface,
-        borderRadius: 14,
-        padding: 16,
-        marginBottom: 10,
+        borderRadius: radius.md,
+        padding: spacing.lg,
+        marginBottom: spacing.md,
     },
     chipRow: {
         flexDirection: 'row',
-        gap: 8,
+        gap: spacing.sm,
     },
     chip: {
         backgroundColor: colors.surface,
-        borderRadius: 14,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
+        borderRadius: radius.md,
+        paddingVertical: spacing.md,
+        paddingHorizontal: spacing.lg,
     },
     dayRow: {
         flexWrap: 'wrap',
-        marginTop: 12,
+        marginTop: spacing.md,
     },
     dayChip: {
         backgroundColor: colors.surface,
-        borderRadius: 12,
-        paddingVertical: 10,
-        paddingHorizontal: 12,
+        borderRadius: radius.md,
+        paddingVertical: spacing.md,
+        paddingHorizontal: spacing.md,
     },
     dayText: {
-        fontSize: 14,
+        fontSize: fontSize.caption,
         color: colors.primary,
     },
     selectedChild: {
@@ -396,29 +399,29 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primaryTint,
     },
     childText: {
-        fontSize: 16,
+        fontSize: fontSize.body,
         color: colors.primary,
     },
     cardText: {
-        fontSize: 14,
+        fontSize: fontSize.caption,
         color: colors.muted,
     },
     button: {
         backgroundColor: colors.secondary,
-        padding: 17,
-        borderRadius: 16,
+        padding: spacing.lg,
+        borderRadius: radius.lg,
         alignItems: 'center',
-        marginTop: 30,
-        marginBottom: 20,
+        marginTop: spacing.xxl,
+        marginBottom: spacing.xl,
     },
     buttonText: {
         color: colors.onPrimary,
-        fontSize: 16,
+        fontSize: fontSize.body,
         fontWeight: '600',
     },
     error: {
         color: colors.danger,
-        fontSize: 14,
-        marginTop: 10,
+        fontSize: fontSize.caption,
+        marginTop: spacing.md,
     },
 });
