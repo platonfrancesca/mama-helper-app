@@ -1,5 +1,6 @@
 import type { DayOfWeek, Reminder } from '@/services/reminder-api';
 import { fromIsoDate, toIsoDate } from '@/utils/dates';
+import { isDoneOn } from '@/utils/reminder-done';
 
 export type Occurrence = {
   reminderId: number;
@@ -35,13 +36,16 @@ export const getUpcomingOccurrences = (reminders: Reminder[], now: Date = new Da
 
   for (const reminder of reminders) {
     const first = parseLocalDateTime(reminder.time);
-    const add = (date: Date) =>
+    const add = (date: Date) => {
+      // Already ticked off for that day (e.g. done early): no notification
+      if (isDoneOn(reminder, toIsoDate(date))) return;
       occurrences.push({
         reminderId: reminder.id,
         date,
         title: reminder.title,
         body: notificationBody(reminder),
       });
+    };
 
     if (reminder.repeat === 'NONE') {
       if (first > now) {

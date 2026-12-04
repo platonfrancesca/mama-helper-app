@@ -17,13 +17,27 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
 export const formatLongDate = (date: Date): string =>
   `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]}`;
 
-// times: today's reminder times as ISO strings ("2026-12-04T10:30:00"), sorted
-export const getTodaySummary = (times: string[], now: Date): string => {
-  if (times.length === 0) return 'Nothing planned today';
+// items: today's reminders, time as ISO string ("2026-12-04T10:30:00").
+// The ones not done must be in time order (home sorts them that way).
+export type TodayItem = { time: string; done: boolean };
 
-  const count = `${times.length} ${times.length === 1 ? 'reminder' : 'reminders'} today`;
+export const getTodaySummary = (items: TodayItem[], now: Date): string => {
+  if (items.length === 0) return 'Nothing planned today';
+
+  const left = items.filter((item) => !item.done);
+  if (left.length === 0) return 'All done for today';
+
+  // Nothing ticked yet: "3 reminders today"; after the first tick: "2 of 3 left"
+  const count =
+    left.length === items.length
+      ? `${items.length} ${items.length === 1 ? 'reminder' : 'reminders'} today`
+      : `${left.length} of ${items.length} left`;
+
   const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const next = times.map((time) => time.slice(11, 16)).find((hhmm) => hhmm >= nowHHMM);
+  // Done reminders don't count as next
+  const next = left.map((item) => item.time.slice(11, 16)).find((hhmm) => hhmm >= nowHHMM);
 
-  return next ? `${count}, next at ${next}` : `${count}, none left`;
+  if (next) return `${count}, next at ${next}`;
+  // Times passed but not ticked: still left, just no "next"
+  return left.length === items.length ? `${count}, none left` : count;
 };

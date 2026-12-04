@@ -13,6 +13,8 @@ const ICONS = {
   clock: { ios: 'clock', android: 'schedule', web: 'schedule' },
   offline: { ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' },
   add: { ios: 'plus', android: 'add', web: 'add' },
+  check: { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' },
+  checkDone: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

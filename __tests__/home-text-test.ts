@@ -24,25 +24,42 @@ describe('formatLongDate', () => {
 });
 
 describe('getTodaySummary', () => {
-  const times = ['2026-12-04T08:00:00', '2026-12-04T10:30:00'];
+  const item = (hhmm: string, done = false) => ({ time: `2026-12-04T${hhmm}:00`, done });
+  const items = [item('08:00'), item('10:30')];
 
   it('says nothing is planned when there are no reminders', () => {
     expect(getTodaySummary([], at(9))).toBe('Nothing planned today');
   });
 
   it('shows the count and the next time', () => {
-    expect(getTodaySummary(times, at(9))).toBe('2 reminders today, next at 10:30');
+    expect(getTodaySummary(items, at(9))).toBe('2 reminders today, next at 10:30');
   });
 
   it('uses singular for one reminder', () => {
-    expect(getTodaySummary(['2026-12-04T10:30:00'], at(9))).toBe('1 reminder today, next at 10:30');
+    expect(getTodaySummary([item('10:30')], at(9))).toBe('1 reminder today, next at 10:30');
   });
 
   it('counts a reminder at the current minute as next', () => {
-    expect(getTodaySummary(times, at(10, 30))).toBe('2 reminders today, next at 10:30');
+    expect(getTodaySummary(items, at(10, 30))).toBe('2 reminders today, next at 10:30');
   });
 
   it('says none left when all times have passed', () => {
-    expect(getTodaySummary(times, at(20))).toBe('2 reminders today, none left');
+    expect(getTodaySummary(items, at(20))).toBe('2 reminders today, none left');
+  });
+
+  it('counts what is left and skips done reminders for next', () => {
+    const day = [item('08:00'), item('10:30', true), item('12:00')];
+    expect(getTodaySummary(day, at(9))).toBe('2 of 3 left, next at 12:00');
+  });
+
+  it('shows what is left without a next time when their times have passed', () => {
+    const day = [item('08:00', true), item('10:30'), item('12:00', true)];
+    expect(getTodaySummary(day, at(20))).toBe('1 of 3 left');
+  });
+
+  it('says all done when every reminder is ticked', () => {
+    expect(getTodaySummary([item('08:00', true), item('10:30', true)], at(9))).toBe(
+      'All done for today'
+    );
   });
 });

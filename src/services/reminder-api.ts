@@ -21,6 +21,8 @@ export type Reminder = {
     repeat: RepeatPattern;
     days: DayOfWeek[];
     endDate: string | null;
+    // Days this reminder was marked done ("yyyy-MM-dd"), last 7 days up to today
+    completedDates: string[];
 };
 
 export type NewReminder = {
@@ -77,4 +79,17 @@ export const deleteReminder = async (id: number): Promise<void> => {
     const response = await apiFetch(`${API_URL}/${id}`, { method: 'DELETE' });
 
     await throwIfNotOk(response, 'Failed to delete reminder');
+};
+
+// date is "yyyy-MM-dd". Both calls are idempotent and return 204 with no body.
+export const markReminderDone = async (id: number, date: string): Promise<void> => {
+    const response = await apiFetch(`${API_URL}/${id}/completions/${date}`, { method: 'PUT' });
+
+    await throwIfNotOk(response, 'Failed to mark reminder as done');
+};
+
+export const unmarkReminderDone = async (id: number, date: string): Promise<void> => {
+    const response = await apiFetch(`${API_URL}/${id}/completions/${date}`, { method: 'DELETE' });
+
+    await throwIfNotOk(response, 'Failed to mark reminder as not done');
 };

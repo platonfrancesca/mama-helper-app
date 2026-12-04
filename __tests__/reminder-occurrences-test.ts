@@ -14,6 +14,7 @@ const reminder = (fields: Partial<Reminder>): Reminder => ({
   repeat: 'NONE',
   days: [],
   endDate: null,
+  completedDates: [],
   ...fields,
 });
 
@@ -77,5 +78,15 @@ describe('getUpcomingOccurrences', () => {
       now,
     );
     expect(result.map((o) => o.reminderId)).toEqual([2, 1]);
+  });
+
+  it('skips a day the reminder is already done', () => {
+    expect(
+      days([reminder({ repeat: 'DAILY', endDate: '2026-12-05', completedDates: ['2026-12-03'] })])
+    ).toEqual(['2026-12-04', '2026-12-05']);
+  });
+
+  it('skips a one-off reminder that is already done', () => {
+    expect(days([reminder({ completedDates: ['2026-12-03'] })])).toEqual([]);
   });
 });

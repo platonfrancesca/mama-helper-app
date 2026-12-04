@@ -3,10 +3,13 @@ import {
     createReminder as createReminderApi,
     deleteReminder as deleteReminderApi,
     getAllReminders,
+    markReminderDone,
     NewReminder,
     Reminder,
+    unmarkReminderDone,
     updateReminder as updateReminderApi
 } from '@/services/reminder-api';
+import { isDoneOn, withDone } from '@/utils/reminder-done';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 type RemindersContextType = {
@@ -16,6 +19,7 @@ type RemindersContextType = {
     addReminder: (reminder: NewReminder) => Promise<Reminder>;
     updateReminder: (id: number, reminder: NewReminder) => Promise<Reminder>;
     removeReminder: (id: number) => Promise<void>;
+    toggleDone: (reminder: Reminder, date: string) => Promise<void>;
     reloadReminders: () => Promise<void>;
 };
 
@@ -94,9 +98,36 @@ export function RemindersProvider({
         );
     };
 
+    // Optimistic update: flip the tick in state first so it shows straight away,
+    // then tell the server. If that fails, undo only our own change (not a saved
+    // copy of the list, which could erase a reload that happened meanwhile) and
+    // rethrow so the screen can show the error. The list change also re-syncs
+    // local notifications through the effect above.
+    const toggleDone = async (reminder: Reminder, date: string) => {
+        const done = !isDoneOn(reminder, date);
+        const setDone = (value: boolean) =>
+            setReminderList((currentReminders) =>
+                currentReminders.map((r) =>
+                    r.id === reminder.id ? withDone(r, date, value) : r
+                )
+            );
+
+        setDone(done);
+        try {
+            if (done) {
+                await markReminderDone(reminder.id, date);
+            } else {
+                await unmarkReminderDone(reminder.id, date);
+            }
+        } catch (e) {
+            setDone(!done);
+            throw e;
+        }
+    };
+
     return (
         <RemindersContext.Provider
-            value={{ reminders: reminderList, loading, error, addReminder, updateReminder, removeReminder, reloadReminders }}>
+            value={{ reminders: reminderList, loading, error, addReminder, updateReminder, removeReminder, toggleDone, reloadReminders }}>
             {children}
         </RemindersContext.Provider>
     );

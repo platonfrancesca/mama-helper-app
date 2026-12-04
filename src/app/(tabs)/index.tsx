@@ -6,6 +6,7 @@ import { useChildren } from '@/contexts/children-context';
 import { useReminders } from '@/contexts/reminders-context';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -23,6 +24,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useMemo, useState } from 'react';
 
 import { getUnreadCount } from '@/services/notification-api';
+import type { Reminder } from '@/services/reminder-api';
+import { isDoneOn } from '@/utils/reminder-done';
 import { formatAge, toIsoDate } from '@/utils/dates';
 import { formatLongDate, getGreeting, getTodaySummary } from '@/utils/home-text';
 
@@ -38,6 +41,7 @@ export default function HomeScreen() {
     loading: remindersLoading,
     error: remindersError,
     reloadReminders,
+    toggleDone,
   } = useReminders();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -78,10 +82,25 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
+  // The context has already flipped the tick back; just tell the parent why
+  const onToggleDone = (reminder: Reminder) => {
+    toggleDone(reminder, today).catch((e) => {
+      Alert.alert(
+        'Couldn’t update the reminder',
+        e instanceof Error ? e.message : 'Please try again.'
+      );
+    });
+  };
+
+  // What's left first, by time; done ones move to the end.
   // ISO strings sort correctly as text, so no Date parsing needed
   const todaysReminders = reminders
     .filter((reminder) => reminder.time.split('T')[0] === today)
-    .sort((a, b) => a.time.localeCompare(b.time));
+    .sort(
+      (a, b) =>
+        Number(isDoneOn(a, today)) - Number(isDoneOn(b, today)) ||
+        a.time.localeCompare(b.time)
+    );
 
   // Later days only; past one-off reminders stay hidden
   const upcomingReminders = reminders
@@ -128,7 +147,10 @@ export default function HomeScreen() {
           <View style={styles.summaryCard}>
             <Icon name="clock" size={22} color={colors.onTint} />
             <Text style={styles.summaryText}>
-              {getTodaySummary(todaysReminders.map((r) => r.time), now)}
+              {getTodaySummary(
+                todaysReminders.map((r) => ({ time: r.time, done: isDoneOn(r, today) })),
+                now
+              )}
             </Text>
           </View>
 
@@ -198,7 +220,12 @@ export default function HomeScreen() {
             </View>
           ) : (
             todaysReminders.map((reminder) => (
-              <ReminderCard key={reminder.id} reminder={reminder} />
+              <ReminderCard
+                key={reminder.id}
+                reminder={reminder}
+                done={isDoneOn(reminder, today)}
+                onToggleDone={() => onToggleDone(reminder)}
+              />
             ))
           )}
 
