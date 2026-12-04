@@ -56,3 +56,9 @@ export const markAllAsRead = async (childId?: number): Promise<void> => {
 
     await throwIfNotOk(response, 'Failed to mark all notifications as read');
 };
+
+export const deleteNotification = async (id: number): Promise<void> => {
+    const response = await apiFetch(`${API_URL}/${id}`, { method: 'DELETE' });
+
+    await throwIfNotOk(response, 'Failed to delete notification');
+};

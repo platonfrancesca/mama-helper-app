@@ -1,5 +1,6 @@
 import { useChildren } from '@/contexts/children-context';
 import {
+  deleteNotification,
   getNotifications,
   markAllAsRead,
   markAsRead,
@@ -8,6 +9,7 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
+  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -79,6 +81,23 @@ export default function NotificationsScreen() {
     }
   };
 
+  const onDeleteNotification = async (notification: Notification) => {
+    try {
+      await deleteNotification(notification.id);
+      setNotifications((current) => current.filter((n) => n.id !== notification.id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+    }
+  };
+
+  // Ask first: deleting can't be undone
+  const confirmDelete = (notification: Notification) => {
+    Alert.alert('Delete this notification?', notification.reminderTitle, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => onDeleteNotification(notification) },
+    ]);
+  };
+
   const hasUnread = notifications.some((n) => !n.read);
 
   // undefined is the "All" chip
@@ -126,9 +145,15 @@ export default function NotificationsScreen() {
           <Text style={styles.cardText}>Your notifications will appear here.</Text>
         </View>
       }
+      ListFooterComponent={
+        notifications.length > 0 ? (
+          <Text style={styles.hint}>Long-press a notification to delete it</Text>
+        ) : undefined
+      }
       renderItem={({ item }) => (
         <Pressable
           onPress={() => onPressNotification(item)}
+          onLongPress={() => confirmDelete(item)}
           style={[styles.card, !item.read && styles.unreadCard]}
         >
           <View style={styles.cardRow}>
@@ -221,6 +246,12 @@ const styles = StyleSheet.create({
   time: {
     fontSize: 13,
     color: '#938A7F',
+    marginTop: 8,
+  },
+  hint: {
+    fontSize: 13,
+    color: '#A49A8D',
+    textAlign: 'center',
     marginTop: 8,
   },
   emptyCard: {
