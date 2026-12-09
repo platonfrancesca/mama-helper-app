@@ -1,5 +1,6 @@
 import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { DoneHistory } from '@/components/done-history';
 import { ReminderForm } from '@/components/reminder-form';
 import { useReminders } from '@/contexts/reminders-context';
 import type { NewReminder } from '@/services/reminder-api';
@@ -64,6 +65,9 @@ export default function EditReminderScreen() {
             initialReminder={reminder}
             onSubmit={handleSubmit}
         >
+            {/* A one-off reminder has only one day, so a history adds nothing */}
+            {reminder.repeat !== 'NONE' && <DoneHistory reminder={reminder} />}
+
             <TouchableOpacity
                 style={[styles.deleteButton, isDeleting && { opacity: 0.6 }]}
                 onPress={confirmDelete}

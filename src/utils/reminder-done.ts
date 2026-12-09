@@ -1,5 +1,5 @@
 import type { DayOfWeek, Reminder } from '@/services/reminder-api';
-import { fromIsoDate } from '@/utils/dates';
+import { fromIsoDate, toIsoDate } from '@/utils/dates';
 
 // Date.getDay(): 0 = Sunday ... 6 = Saturday
 const DAY_NAMES: DayOfWeek[] = [
@@ -30,4 +30,30 @@ export const isDoneOn = (reminder: Reminder, date: string): boolean =>
 export const withDone = (reminder: Reminder, date: string, done: boolean): Reminder => {
   const others = reminder.completedDates.filter((d) => d !== date);
   return { ...reminder, completedDates: done ? [...others, date] : others };
+};
+
+export type HistoryDay = {
+  day: string; // "2026-12-09"
+  label: string; // "We"
+  due: boolean; // the reminder happens that day
+  done: boolean;
+};
+
+const SHORT_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+// The 7 days up to and including today, oldest first. Matches the backend,
+// which sends completedDates for the same 7 days.
+export const getDoneHistory = (reminder: Reminder, today: string): HistoryDay[] => {
+  const end = fromIsoDate(today);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(end);
+    date.setDate(end.getDate() - (6 - i));
+    const day = toIsoDate(date);
+    return {
+      day,
+      label: SHORT_DAYS[date.getDay()],
+      due: occursOn(reminder, day),
+      done: isDoneOn(reminder, day),
+    };
+  });
 };

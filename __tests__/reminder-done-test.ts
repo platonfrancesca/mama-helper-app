@@ -1,5 +1,5 @@
 import type { Reminder } from '@/services/reminder-api';
-import { isDoneOn, occursOn, withDone } from '@/utils/reminder-done';
+import { getDoneHistory, isDoneOn, occursOn, withDone } from '@/utils/reminder-done';
 
 const reminder = (completedDates: string[]): Reminder => ({
   id: 1,
@@ -75,5 +75,43 @@ describe('occursOn', () => {
     const r = { ...base, repeat: 'WEEKLY' as const, days: ['WEDNESDAY' as const] };
     expect(occursOn(r, '2026-12-09')).toBe(true);
     expect(occursOn(r, '2026-12-10')).toBe(false);
+  });
+});
+
+describe('getDoneHistory', () => {
+  const daily = { ...reminder(['2026-12-03', '2026-12-09']), repeat: 'DAILY' as const };
+  // 9 Dec 2026 is a Wednesday
+  const history = getDoneHistory(daily, '2026-12-09');
+
+  it('lists the 7 days ending today, oldest first', () => {
+    expect(history.map((h) => h.day)).toEqual([
+      '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06',
+      '2026-12-07', '2026-12-08', '2026-12-09',
+    ]);
+  });
+
+  it('labels each day with its short weekday', () => {
+    expect(history.map((h) => h.label)).toEqual(['Th', 'Fr', 'Sa', 'Su', 'Mo', 'Tu', 'We']);
+  });
+
+  it('marks done days from completedDates', () => {
+    expect(history.filter((h) => h.done).map((h) => h.day)).toEqual(['2026-12-03', '2026-12-09']);
+  });
+
+  it('marks a weekly reminder due only on its chosen days', () => {
+    const weekly = { ...reminder([]), repeat: 'WEEKLY' as const, days: ['MONDAY' as const] };
+    const due = getDoneHistory(weekly, '2026-12-09').filter((h) => h.due);
+    expect(due.map((h) => h.day)).toEqual(['2026-12-07']);
+  });
+
+  it('does not mark days after the end date as due', () => {
+    const ended = { ...daily, endDate: '2026-12-07' };
+    expect(getDoneHistory(ended, '2026-12-09').map((h) => h.due)).toEqual([
+      true, true, true, true, true, false, false,
+    ]);
+  });
+
+  it('works across a month boundary', () => {
+    expect(getDoneHistory(daily, '2027-01-02')[0].day).toBe('2026-12-27');
   });
 });
