@@ -30,7 +30,7 @@ import {
 } from '@/services/appearance-setting';
 import { getUnreadCount } from '@/services/notification-api';
 import type { Reminder } from '@/services/reminder-api';
-import { isDoneOn } from '@/utils/reminder-done';
+import { isDoneOn, occursOn } from '@/utils/reminder-done';
 import { formatAge, toIsoDate } from '@/utils/dates';
 import { formatLongDate, getGreeting, getTodaySummary } from '@/utils/home-text';
 
@@ -117,19 +117,24 @@ export default function HomeScreen() {
     });
   };
 
-  // What's left first, by time; done ones move to the end.
-  // ISO strings sort correctly as text, so no Date parsing needed
+  // "08:00" from "2026-12-10T08:00:00"
+  const timeOfDay = (reminder: Reminder) => reminder.time.slice(11, 16);
+
+  // Asks the repeat rules, not `time`: a daily reminder's time moves to
+  // tomorrow as soon as today's notification fires, but it's still today's.
+  // What's left first, by time of day; done ones move to the end.
   const todaysReminders = reminders
-    .filter((reminder) => reminder.time.split('T')[0] === today)
+    .filter((reminder) => occursOn(reminder, today))
     .sort(
       (a, b) =>
         Number(isDoneOn(a, today)) - Number(isDoneOn(b, today)) ||
-        a.time.localeCompare(b.time)
+        timeOfDay(a).localeCompare(timeOfDay(b))
     );
 
-  // Later days only; past one-off reminders stay hidden
+  // Later days only, and not what Today already shows; past one-off reminders
+  // stay hidden. ISO strings sort correctly as text, so no Date parsing needed
   const upcomingReminders = reminders
-    .filter((reminder) => reminder.time.split('T')[0] > today)
+    .filter((reminder) => reminder.time.split('T')[0] > today && !occursOn(reminder, today))
     .sort((a, b) => a.time.localeCompare(b.time));
 
   return (
