@@ -14,6 +14,9 @@ const ICONS = {
   offline: { ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' },
   add: { ios: 'plus', android: 'add', web: 'add' },
   check: { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' },
+  themeSystem: { ios: 'circle.lefthalf.filled', android: 'contrast', web: 'contrast' },
+  themeLight: { ios: 'sun.max', android: 'light_mode', web: 'light_mode' },
+  themeDark: { ios: 'moon', android: 'dark_mode', web: 'dark_mode' },
   checkDone: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
 } as const;
 

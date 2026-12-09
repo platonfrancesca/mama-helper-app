@@ -23,6 +23,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useMemo, useState } from 'react';
 
+import {
+  type AppearanceChoice,
+  loadAppearance,
+  saveAppearance,
+} from '@/services/appearance-setting';
 import { getUnreadCount } from '@/services/notification-api';
 import type { Reminder } from '@/services/reminder-api';
 import { isDoneOn } from '@/utils/reminder-done';
@@ -51,6 +56,26 @@ export default function HomeScreen() {
   const today = toIsoDate(now);
   const [unreadCount, setUnreadCount] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [appearance, setAppearance] = useState<AppearanceChoice>(loadAppearance);
+
+  const chooseAppearance = (choice: AppearanceChoice) => {
+    saveAppearance(choice);
+    setAppearance(choice);
+  };
+
+  // A small menu with the three choices; the current one is marked
+  const openAppearanceMenu = () => {
+    const option = (choice: AppearanceChoice, label: string) => ({
+      text: choice === appearance ? `${label} ✓` : label,
+      onPress: () => chooseAppearance(choice),
+    });
+    Alert.alert('Appearance', undefined, [
+      option('system', 'Same as phone'),
+      option('light', 'Light'),
+      option('dark', 'Dark'),
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
 
   // Three different states: still loading, failed, or loaded (maybe empty)
   const loading = childrenLoading || remindersLoading;
@@ -114,8 +139,19 @@ export default function HomeScreen() {
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 32 }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      {/* Header: greeting and date centered, bell pinned to the right */}
+      {/* Header: greeting and date centered, appearance left, bell right */}
       <View style={styles.header}>
+        <Pressable
+          style={styles.appearanceButton}
+          onPress={openAppearanceMenu}
+          accessibilityRole="button"
+          accessibilityLabel="Appearance"
+        >
+          <Icon
+            name={appearance === 'system' ? 'themeSystem' : appearance === 'light' ? 'themeLight' : 'themeDark'}
+            size={26}
+          />
+        </Pressable>
         <Text style={styles.greeting}>{getGreeting(now)}</Text>
         <Text style={styles.subtitle}>{formatLongDate(now)}</Text>
         <Link href="/notifications" asChild>
@@ -263,6 +299,12 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   bell: {
     position: 'absolute',
     right: -9, // line the icon up with the cards below
+    top: -5,
+    padding: 9, // 26 + 2*9 = 44pt tap target
+  },
+  appearanceButton: {
+    position: 'absolute',
+    left: -9, // mirrors the bell
     top: -5,
     padding: 9, // 26 + 2*9 = 44pt tap target
   },

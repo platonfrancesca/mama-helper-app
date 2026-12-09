@@ -39,7 +39,8 @@
         {
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,6 +1,7 @@
 import { useTheme } from '@/hooks/use-theme';
 import { ChildrenProvider } from '@/contexts/children-context';
 import { RemindersProvider } from '@/contexts/reminders-context';
+import { applyAppearance, loadAppearance } from '@/services/appearance-setting';
 import { setUpNotificationHandler } from '@/services/local-notifications';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
@@ -12,6 +13,8 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 
 SplashScreen.preventAutoHideAsync();
 setUpNotificationHandler();
+// The parent's light/dark choice, applied before the first screen draws
+applyAppearance(loadAppearance());
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
