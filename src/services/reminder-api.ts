@@ -21,6 +21,8 @@ export type Reminder = {
     repeat: RepeatPattern;
     days: DayOfWeek[];
     endDate: string | null;
+    // How long before `time` the parent is notified (0 = at the time)
+    notifyMinutesBefore: number;
     // Days this reminder was marked done ("yyyy-MM-dd"), last 7 days up to today
     completedDates: string[];
 };
@@ -33,6 +35,7 @@ export type NewReminder = {
     repeat?: RepeatPattern;
     days?: DayOfWeek[];
     endDate?: string;
+    notifyMinutesBefore?: number;
 };
 
 // Base URL comes from .env.local (see .env.example), e.g. http://<your-laptop-ip>:8080

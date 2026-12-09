@@ -15,6 +15,7 @@ const reminder = (fields: Partial<Reminder>): Reminder => ({
   days: [],
   endDate: null,
   completedDates: [],
+  notifyMinutesBefore: 0, // fire at the reminder's time unless a test says otherwise
   ...fields,
 });
 
@@ -88,5 +89,36 @@ describe('getUpcomingOccurrences', () => {
 
   it('skips a one-off reminder that is already done', () => {
     expect(days([reminder({ completedDates: ['2026-12-03'] })])).toEqual([]);
+  });
+
+  it('fires the chosen minutes before the reminder', () => {
+    const [occurrence] = getUpcomingOccurrences([reminder({ notifyMinutesBefore: 15 })], now);
+    expect(occurrence.date).toEqual(new Date(2026, 11, 3, 11, 45));
+    expect(occurrence.body).toBe('In 15 min · Anna');
+  });
+
+  it('says "In 1 hour" for an hour before', () => {
+    const [occurrence] = getUpcomingOccurrences([reminder({ notifyMinutesBefore: 60 })], now);
+    expect(occurrence.body).toBe('In 1 hour · Anna');
+  });
+
+  it('skips an occurrence whose notify time has already passed', () => {
+    // Reminder at 10:30, now is 10:00: 1 hour before was 9:30
+    const soon = reminder({ time: '2026-12-03T10:30:00', notifyMinutesBefore: 60 });
+    expect(getUpcomingOccurrences([soon], now)).toEqual([]);
+  });
+
+  it('checks done against the reminder day, not the notify day', () => {
+    // 00:15 reminder, notified 23:45 the day before; done on the 4th only
+    const late = reminder({
+      repeat: 'DAILY',
+      time: '2026-12-04T00:15:00',
+      endDate: '2026-12-05',
+      notifyMinutesBefore: 30,
+      completedDates: ['2026-12-04'],
+    });
+    expect(getUpcomingOccurrences([late], now).map((o) => o.date)).toEqual([
+      new Date(2026, 11, 4, 23, 45),
+    ]);
   });
 });

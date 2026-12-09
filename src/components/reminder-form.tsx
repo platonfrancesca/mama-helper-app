@@ -37,6 +37,16 @@ const WEEK_DAYS: { value: DayOfWeek; label: string }[] = [
     { value: 'SUNDAY', label: 'Sun' },
 ];
 
+// Same list the backend accepts. 10 is the default, as before this choice existed.
+const NOTIFY_OPTIONS: { value: number; label: string }[] = [
+    { value: 0, label: 'At time' },
+    { value: 5, label: '5 min' },
+    { value: 10, label: '10 min' },
+    { value: 15, label: '15 min' },
+    { value: 30, label: '30 min' },
+    { value: 60, label: '1 hour' },
+];
+
 type ReminderFormProps = {
     heading: string;
     subtitle: string;
@@ -77,6 +87,10 @@ export function ReminderForm({
     const [hasEndDate, setHasEndDate] = useState(!!initialReminder?.endDate);
     const [endDate, setEndDate] = useState(
         initialReminder?.endDate ? fromIsoDate(initialReminder.endDate) : new Date()
+    );
+
+    const [notifyMinutesBefore, setNotifyMinutesBefore] = useState(
+        initialReminder?.notifyMinutesBefore ?? 10
     );
 
     const toggleDay = (day: DayOfWeek) => {
@@ -140,6 +154,7 @@ export function ReminderForm({
                 // Only weekly reminders may have days
                 days: repeat === 'WEEKLY' ? days : [],
                 endDate: sendEndDate ? toIsoDate(endDate) : undefined,
+                notifyMinutesBefore,
             });
         } catch (error) {
             console.error('Error while saving reminder:', error);
@@ -147,6 +162,7 @@ export function ReminderForm({
                 setError(
                     error.fieldErrors.daysMatchRepeat
                     ?? error.fieldErrors.endDateValid
+                    ?? error.fieldErrors.notifyMinutesBeforeValid
                     ?? error.message
                 );
             } else {
@@ -302,6 +318,25 @@ export function ReminderForm({
                 </>
             )}
 
+            <Text style={styles.label}>Notify me</Text>
+            <View style={[styles.chipRow, styles.wrapRow]}>
+                {NOTIFY_OPTIONS.map((option) => (
+                    <TouchableOpacity
+                        key={option.value}
+                        style={[
+                            styles.dayChip,
+                            notifyMinutesBefore === option.value && styles.selectedChild,
+                        ]}
+                        onPress={() => setNotifyMinutesBefore(option.value)}
+                    >
+                        <Text style={styles.dayText}>{option.label}</Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+            {notifyMinutesBefore > 0 && (
+                <Text style={styles.hint}>before the reminder</Text>
+            )}
+
             <TouchableOpacity
                 style={[
                     styles.button,
@@ -382,6 +417,14 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     dayRow: {
         flexWrap: 'wrap',
         marginTop: spacing.md,
+    },
+    wrapRow: {
+        flexWrap: 'wrap',
+    },
+    hint: {
+        fontSize: fontSize.caption,
+        color: colors.muted,
+        marginTop: spacing.sm,
     },
     dayChip: {
         backgroundColor: colors.surface,

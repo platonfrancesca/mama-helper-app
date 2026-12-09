@@ -12,6 +12,7 @@ const reminder = (completedDates: string[]): Reminder => ({
   days: [],
   endDate: null,
   completedDates,
+  notifyMinutesBefore: 10,
 });
 
 describe('isDoneOn', () => {

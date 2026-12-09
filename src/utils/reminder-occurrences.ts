@@ -27,8 +27,12 @@ const parseLocalDateTime = (time: string): Date => {
   return date;
 };
 
-const notificationBody = (reminder: Reminder): string =>
-  reminder.description ? `${reminder.child.name} · ${reminder.description}` : reminder.child.name;
+// "In 15 min · Anna · 2 drops"; nothing extra when it fires at the time
+const notificationBody = (reminder: Reminder, minutesBefore: number): string => {
+  const when = minutesBefore === 0 ? '' : minutesBefore === 60 ? 'In 1 hour · ' : `In ${minutesBefore} min · `;
+  const who = reminder.description ? `${reminder.child.name} · ${reminder.description}` : reminder.child.name;
+  return when + who;
+};
 
 // Every moment a notification should fire, from now until SCHEDULE_DAYS ahead
 export const getUpcomingOccurrences = (reminders: Reminder[], now: Date = new Date()): Occurrence[] => {
@@ -36,14 +40,19 @@ export const getUpcomingOccurrences = (reminders: Reminder[], now: Date = new Da
 
   for (const reminder of reminders) {
     const first = parseLocalDateTime(reminder.time);
-    const add = (date: Date) => {
+    // `occurrence` is when the reminder happens; the notification fires
+    // notifyMinutesBefore earlier. If that moment has passed, skip it rather
+    // than notify late (same rule as the backend).
+    const add = (occurrence: Date) => {
       // Already ticked off for that day (e.g. done early): no notification
-      if (isDoneOn(reminder, toIsoDate(date))) return;
+      if (isDoneOn(reminder, toIsoDate(occurrence))) return;
+      const notifyAt = new Date(occurrence.getTime() - reminder.notifyMinutesBefore * 60_000);
+      if (notifyAt <= now) return;
       occurrences.push({
         reminderId: reminder.id,
-        date,
+        date: notifyAt,
         title: reminder.title,
-        body: notificationBody(reminder),
+        body: notificationBody(reminder, reminder.notifyMinutesBefore),
       });
     };
 
