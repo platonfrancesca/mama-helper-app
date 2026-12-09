@@ -30,7 +30,12 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
     >
       {/* Link's Slot drops function styles, so use a plain style here */}
       <TouchableOpacity
-        style={[styles.card, onToggleDone && styles.cardWithCheck, done && styles.cardDone]}
+        // Link's Slot refuses style arrays, so merge them into one object
+        style={StyleSheet.flatten([
+          styles.card,
+          onToggleDone && styles.cardWithCheck,
+          done && styles.cardDone,
+        ])}
         activeOpacity={0.7}
       >
         {onToggleDone && (
