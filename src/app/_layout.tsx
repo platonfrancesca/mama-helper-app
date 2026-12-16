@@ -8,6 +8,7 @@ import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 
@@ -45,6 +46,8 @@ export default function RootLayout() {
   }, [lastResponse, router]);
 
   return (
+    // Gesture Handler tracks fingers natively; this is where it hooks in (needed for swipes)
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <ChildrenProvider>
         <RemindersProvider>
@@ -60,5 +63,6 @@ export default function RootLayout() {
         </RemindersProvider>
       </ChildrenProvider>
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

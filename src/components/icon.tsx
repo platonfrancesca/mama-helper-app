@@ -18,6 +18,7 @@ const ICONS = {
   themeLight: { ios: 'sun.max', android: 'light_mode', web: 'light_mode' },
   themeDark: { ios: 'moon', android: 'dark_mode', web: 'dark_mode' },
   checkDone: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
+  delete: { ios: 'trash', android: 'delete', web: 'delete' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

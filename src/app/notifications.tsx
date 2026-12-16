@@ -2,6 +2,7 @@ import { spacing, radius, fontSize, type ThemeColors, pressedOpacity } from '@/c
 import { useTheme } from '@/hooks/use-theme';
 import { Chip } from '@/components/chip';
 import { Icon } from '@/components/icon';
+import { NotificationCard } from '@/components/notification-card';
 import { useChildren } from '@/contexts/children-context';
 import {
   deleteNotification,
@@ -10,11 +11,9 @@ import {
   markAsRead,
   type Notification,
 } from '@/services/notification-api';
-import { formatWhen } from '@/utils/dates';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import {
-  Alert,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -91,14 +90,6 @@ export default function NotificationsScreen() {
     }
   };
 
-  // Ask first: deleting can't be undone
-  const confirmDelete = (notification: Notification) => {
-    Alert.alert('Delete this notification?', notification.reminderTitle, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => onDeleteNotification(notification) },
-    ]);
-  };
-
   const hasUnread = notifications.some((n) => !n.read);
 
   // undefined is the "All" chip
@@ -150,24 +141,12 @@ export default function NotificationsScreen() {
           <Text style={styles.cardText}>Your notifications will appear here.</Text>
         </View>
       }
-      ListFooterComponent={
-        notifications.length > 0 ? (
-          <Text style={styles.hint}>Long-press a notification to delete it</Text>
-        ) : undefined
-      }
       renderItem={({ item }) => (
-        <TouchableOpacity activeOpacity={pressedOpacity}
+        <NotificationCard
+          notification={item}
           onPress={() => onPressNotification(item)}
-          onLongPress={() => confirmDelete(item)}
-          style={[styles.card, !item.read && styles.unreadCard]}
-        >
-          <View style={styles.cardRow}>
-            {!item.read && <View style={styles.dot} />}
-            <Text style={styles.cardTitle}>{item.reminderTitle}</Text>
-          </View>
-          <Text style={styles.message}>{item.message}</Text>
-          <Text style={styles.time}>{formatWhen(item.createdAt, new Date())}</Text>
-        </TouchableOpacity>
+          onDelete={() => onDeleteNotification(item)}
+        />
       )}
     />
   );
@@ -202,47 +181,10 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: '600',
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
-  },
-  unreadCard: {
-    backgroundColor: colors.primaryTint,
-  },
-  cardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primary,
-    marginRight: spacing.sm,
-  },
   cardTitle: {
     fontSize: fontSize.cardTitle,
     fontWeight: '600',
     color: colors.primary,
-  },
-  message: {
-    fontSize: fontSize.body,
-    color: colors.onTint,
-    marginTop: spacing.sm,
-    lineHeight: 21,
-  },
-  time: {
-    fontSize: fontSize.small,
-    color: colors.muted,
-    marginTop: spacing.sm,
-  },
-  hint: {
-    fontSize: fontSize.small,
-    color: colors.muted,
-    textAlign: 'center',
-    marginTop: spacing.sm,
   },
   emptyCard: {
     backgroundColor: colors.surface,
