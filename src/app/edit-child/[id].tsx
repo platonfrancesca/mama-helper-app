@@ -1,4 +1,4 @@
-import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors, pressedOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { ChildForm } from '@/components/child-form';
 import { Child, useChildren } from '@/contexts/children-context';
@@ -69,7 +69,7 @@ export default function EditChildScreen() {
       initialChild={child}
       onSubmit={handleSubmit}
     >
-      <TouchableOpacity
+      <TouchableOpacity activeOpacity={pressedOpacity}
         style={[styles.deleteButton, isDeleting && { opacity: 0.6 }]}
         onPress={confirmDelete}
         disabled={isDeleting}

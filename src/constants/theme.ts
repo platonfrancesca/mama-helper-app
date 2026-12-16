@@ -70,3 +70,6 @@ export const fontSize = {
   caption: 14, // secondary text
   small: 13,
 } as const;
+
+/** How see-through anything tappable gets while a finger is on it: one value, so every button feels the same. */
+export const pressedOpacity = 0.7;

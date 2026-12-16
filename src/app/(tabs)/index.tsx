@@ -1,4 +1,4 @@
-import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors, pressedOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { Icon } from '@/components/icon';
 import { ReminderCard } from '@/components/reminder-card';
@@ -7,7 +7,6 @@ import { useReminders } from '@/contexts/reminders-context';
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -146,7 +145,7 @@ export default function HomeScreen() {
     >
       {/* Header: greeting and date centered, appearance left, bell right */}
       <View style={styles.header}>
-        <Pressable
+        <TouchableOpacity activeOpacity={pressedOpacity}
           style={styles.appearanceButton}
           onPress={openAppearanceMenu}
           accessibilityRole="button"
@@ -156,18 +155,25 @@ export default function HomeScreen() {
             name={appearance === 'system' ? 'themeSystem' : appearance === 'light' ? 'themeLight' : 'themeDark'}
             size={26}
           />
-        </Pressable>
+        </TouchableOpacity>
         <Text style={styles.greeting}>{getGreeting(now)}</Text>
         <Text style={styles.subtitle}>{formatLongDate(now)}</Text>
         <Link href="/notifications" asChild>
-          <Pressable style={styles.bell}>
+          <TouchableOpacity activeOpacity={pressedOpacity}
+            style={styles.bell}
+            accessibilityRole="button"
+            // VoiceOver can't see the badge, so say the count in words
+            accessibilityLabel={
+              unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'
+            }
+          >
             <Icon name="bell" size={26} />
             {unreadCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{unreadCount}</Text>
               </View>
             )}
-          </Pressable>
+          </TouchableOpacity>
         </Link>
       </View>
 
@@ -178,9 +184,9 @@ export default function HomeScreen() {
           <Icon name="offline" size={30} color={colors.secondary} style={styles.emptyIcon} />
           <Text style={styles.cardTitle}>Couldn’t reach the server</Text>
           <Text style={styles.cardText}>{error}</Text>
-          <Pressable style={styles.retryButton} onPress={reloadAll}>
+          <TouchableOpacity activeOpacity={pressedOpacity} style={styles.retryButton} onPress={reloadAll}>
             <Text style={styles.retryText}>Try again</Text>
-          </Pressable>
+          </TouchableOpacity>
         </View>
       ) : (
         <>
@@ -199,10 +205,14 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>My children</Text>
             <Link href="/add-child" asChild>
-              <Pressable style={styles.addButton} hitSlop={8}>
+              <TouchableOpacity activeOpacity={pressedOpacity} style={styles.addButton} hitSlop={8}
+                // On screen the heading beside it says what; VoiceOver reads the button alone
+                accessibilityRole="button"
+                accessibilityLabel="Add child"
+              >
                 <Icon name="add" size={18} color={colors.onTint} />
                 <Text style={styles.addText}>Add</Text>
-              </Pressable>
+              </TouchableOpacity>
             </Link>
           </View>
 
@@ -224,7 +234,7 @@ export default function HomeScreen() {
                 asChild
               >
                 {/* Plain style: Link's Slot drops function styles */}
-                <TouchableOpacity style={styles.childCard} activeOpacity={0.7}>
+                <TouchableOpacity activeOpacity={pressedOpacity} style={styles.childCard} >
                   <View style={styles.avatar}>
                     <Text style={styles.avatarText}>{child.name.charAt(0).toUpperCase()}</Text>
                   </View>
@@ -242,10 +252,13 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>Today’s reminders</Text>
 
             <Link href="/add-reminder" asChild>
-              <Pressable style={styles.addButton} hitSlop={8}>
+              <TouchableOpacity activeOpacity={pressedOpacity} style={styles.addButton} hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Add reminder"
+              >
                 <Icon name="add" size={18} color={colors.onTint} />
                 <Text style={styles.addText}>Add</Text>
-              </Pressable>
+              </TouchableOpacity>
             </Link>
           </View>
 
@@ -367,8 +380,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: fontSize.heading,
     fontWeight: '600',
     color: colors.primary,
-    marginTop: spacing.xxl,
-    marginBottom: spacing.lg,
   },
   addButton: {
     flexDirection: 'row',

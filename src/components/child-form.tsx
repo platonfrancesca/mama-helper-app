@@ -1,4 +1,4 @@
-import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors, pressedOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Child } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
@@ -124,7 +124,7 @@ export function ChildForm({
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      <TouchableOpacity
+      <TouchableOpacity activeOpacity={pressedOpacity}
         style={[
           styles.button,
           isSaving && { opacity: 0.6 }

@@ -1,4 +1,4 @@
-import { formatAge, fromIsoDate, toFormDate, toIsoDate } from '@/utils/dates';
+import { formatAge, formatWhen, fromIsoDate, toFormDate, toIsoDate } from '@/utils/dates';
 
 describe('toIsoDate', () => {
   it('pads month and day with zeros', () => {
@@ -46,5 +46,25 @@ describe('formatAge', () => {
     ['2026-12-10', 'Not born yet'],
   ])('born %s is %s', (dateOfBirth, expected) => {
     expect(formatAge(dateOfBirth, today)).toBe(expected);
+  });
+});
+
+describe('formatWhen', () => {
+  const now = new Date(2026, 11, 16, 9, 0); // 16 Dec 2026
+
+  it('says Today for today', () => {
+    expect(formatWhen('2026-12-16T08:00:00', now)).toBe('Today 08:00');
+  });
+
+  it('says Yesterday for the day before', () => {
+    expect(formatWhen('2026-12-15T21:15:30', now)).toBe('Yesterday 21:15');
+  });
+
+  it('works across a month boundary', () => {
+    expect(formatWhen('2026-11-30T07:00:00', new Date(2026, 11, 1))).toBe('Yesterday 07:00');
+  });
+
+  it('shows the full date for anything older', () => {
+    expect(formatWhen('2026-12-03T08:00:00', now)).toBe('03.12.2026 08:00');
   });
 });

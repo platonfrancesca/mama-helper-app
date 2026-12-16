@@ -1,5 +1,6 @@
-import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors, pressedOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { Chip } from '@/components/chip';
 import { Icon } from '@/components/icon';
 import { useChildren } from '@/contexts/children-context';
 import {
@@ -9,23 +10,18 @@ import {
   markAsRead,
   type Notification,
 } from '@/services/notification-api';
+import { formatWhen } from '@/utils/dates';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
-
-const formatCreatedAt = (createdAt: string): string => {
-  const [date, time] = createdAt.split('T');
-  const [year, month, day] = date.split('-');
-  return `${day}.${month}.${year} ${time.slice(0, 5)}`;
-};
 
 export default function NotificationsScreen() {
   const { colors } = useTheme();
@@ -125,21 +121,25 @@ export default function NotificationsScreen() {
           {children.length > 1 && (
             <View style={styles.chipRow}>
               {filterOptions.map((option) => (
-                <Pressable
+                <Chip
                   key={option.id ?? 'all'}
+                  label={option.label}
+                  selected={childId === option.id}
                   onPress={() => setChildId(option.id)}
-                  style={[styles.chip, childId === option.id && styles.selectedChip]}
-                >
-                  <Text style={styles.chipText}>{option.label}</Text>
-                </Pressable>
+                />
               ))}
             </View>
           )}
           {error && <Text style={styles.error}>{error}</Text>}
           {hasUnread && (
-            <Pressable onPress={onMarkAllAsRead} style={styles.markAll}>
+            <TouchableOpacity activeOpacity={pressedOpacity}
+              onPress={onMarkAllAsRead}
+              style={styles.markAll}
+              accessibilityRole="button"
+              hitSlop={12} // the text alone is ~20pt tall; reach 44pt
+            >
               <Text style={styles.markAllText}>Mark all as read</Text>
-            </Pressable>
+            </TouchableOpacity>
           )}
         </>
       }
@@ -156,7 +156,7 @@ export default function NotificationsScreen() {
         ) : undefined
       }
       renderItem={({ item }) => (
-        <Pressable
+        <TouchableOpacity activeOpacity={pressedOpacity}
           onPress={() => onPressNotification(item)}
           onLongPress={() => confirmDelete(item)}
           style={[styles.card, !item.read && styles.unreadCard]}
@@ -166,8 +166,8 @@ export default function NotificationsScreen() {
             <Text style={styles.cardTitle}>{item.reminderTitle}</Text>
           </View>
           <Text style={styles.message}>{item.message}</Text>
-          <Text style={styles.time}>{formatCreatedAt(item.createdAt)}</Text>
-        </Pressable>
+          <Text style={styles.time}>{formatWhen(item.createdAt, new Date())}</Text>
+        </TouchableOpacity>
       )}
     />
   );
@@ -188,23 +188,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.lg,
   },
-  chip: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
-  selectedChip: {
-    borderWidth: 2,
-    borderColor: colors.secondary,
-    backgroundColor: colors.primaryTint,
-  },
-  chipText: {
-    fontSize: fontSize.body,
-    color: colors.primary,
-  },
   error: {
-    color: colors.accent,
+    color: colors.danger, // same as home: accent is for the unread badge
     fontSize: fontSize.caption,
     marginBottom: spacing.md,
   },

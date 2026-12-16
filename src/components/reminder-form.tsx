@@ -1,5 +1,6 @@
-import { fontSize, radius, spacing, type ThemeColors } from '@/constants/theme';
+import { fontSize, radius, spacing, type ThemeColors, pressedOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { Chip } from '@/components/chip';
 import { useChildren } from '@/contexts/children-context';
 import { ApiError } from '@/services/api-error';
 import type {
@@ -208,7 +209,7 @@ export function ReminderForm({
                 </Text>
             ) : (
                 children.map((child) => (
-                    <TouchableOpacity
+                    <TouchableOpacity activeOpacity={pressedOpacity}
                         key={child.id}
                         style={[
                             styles.childOption,
@@ -252,32 +253,25 @@ export function ReminderForm({
             <Text style={styles.label}>Repeat</Text>
             <View style={styles.chipRow}>
                 {REPEAT_OPTIONS.map((option) => (
-                    <TouchableOpacity
+                    <Chip
                         key={option.value}
-                        style={[
-                            styles.chip,
-                            repeat === option.value && styles.selectedChild,
-                        ]}
+                        label={option.label}
+                        selected={repeat === option.value}
                         onPress={() => setRepeat(option.value)}
-                    >
-                        <Text style={styles.childText}>{option.label}</Text>
-                    </TouchableOpacity>
+                    />
                 ))}
             </View>
 
             {repeat === 'WEEKLY' && (
                 <View style={[styles.chipRow, styles.dayRow]}>
                     {WEEK_DAYS.map((day) => (
-                        <TouchableOpacity
+                        <Chip
+                            compact
                             key={day.value}
-                            style={[
-                                styles.dayChip,
-                                days.includes(day.value) && styles.selectedChild,
-                            ]}
+                            label={day.label}
+                            selected={days.includes(day.value)}
                             onPress={() => toggleDay(day.value)}
-                        >
-                            <Text style={styles.dayText}>{day.label}</Text>
-                        </TouchableOpacity>
+                        />
                     ))}
                 </View>
             )}
@@ -286,18 +280,8 @@ export function ReminderForm({
                 <>
                     <Text style={styles.label}>Ends</Text>
                     <View style={styles.chipRow}>
-                        <TouchableOpacity
-                            style={[styles.chip, !hasEndDate && styles.selectedChild]}
-                            onPress={() => setHasEndDate(false)}
-                        >
-                            <Text style={styles.childText}>Never</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={[styles.chip, hasEndDate && styles.selectedChild]}
-                            onPress={() => setHasEndDate(true)}
-                        >
-                            <Text style={styles.childText}>On a date</Text>
-                        </TouchableOpacity>
+                        <Chip label="Never" selected={!hasEndDate} onPress={() => setHasEndDate(false)} />
+                        <Chip label="On a date" selected={hasEndDate} onPress={() => setHasEndDate(true)} />
                     </View>
 
                     {hasEndDate && (
@@ -321,23 +305,20 @@ export function ReminderForm({
             <Text style={styles.label}>Notify me</Text>
             <View style={[styles.chipRow, styles.wrapRow]}>
                 {NOTIFY_OPTIONS.map((option) => (
-                    <TouchableOpacity
+                    <Chip
+                        compact
                         key={option.value}
-                        style={[
-                            styles.dayChip,
-                            notifyMinutesBefore === option.value && styles.selectedChild,
-                        ]}
+                        label={option.label}
+                        selected={notifyMinutesBefore === option.value}
                         onPress={() => setNotifyMinutesBefore(option.value)}
-                    >
-                        <Text style={styles.dayText}>{option.label}</Text>
-                    </TouchableOpacity>
+                    />
                 ))}
             </View>
             {notifyMinutesBefore > 0 && (
                 <Text style={styles.hint}>before the reminder</Text>
             )}
 
-            <TouchableOpacity
+            <TouchableOpacity activeOpacity={pressedOpacity}
                 style={[
                     styles.button,
                     isSaving && { opacity: 0.6 },
@@ -401,18 +382,15 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     childOption: {
         backgroundColor: colors.surface,
         borderRadius: radius.md,
-        padding: spacing.lg,
+        // Same trick as Chip: a hidden border, so selecting doesn't resize it
+        borderWidth: 2,
+        borderColor: 'transparent',
+        padding: spacing.lg - 2,
         marginBottom: spacing.md,
     },
     chipRow: {
         flexDirection: 'row',
         gap: spacing.sm,
-    },
-    chip: {
-        backgroundColor: colors.surface,
-        borderRadius: radius.md,
-        paddingVertical: spacing.md,
-        paddingHorizontal: spacing.lg,
     },
     dayRow: {
         flexWrap: 'wrap',
@@ -425,16 +403,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
         fontSize: fontSize.caption,
         color: colors.muted,
         marginTop: spacing.sm,
-    },
-    dayChip: {
-        backgroundColor: colors.surface,
-        borderRadius: radius.md,
-        paddingVertical: spacing.md,
-        paddingHorizontal: spacing.md,
-    },
-    dayText: {
-        fontSize: fontSize.caption,
-        color: colors.primary,
     },
     selectedChild: {
         borderWidth: 2,

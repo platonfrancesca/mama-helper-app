@@ -43,3 +43,16 @@ export const formatAge = (dateOfBirth: string, today: Date): string => {
   const rest = months % 12;
   return rest === 0 ? plural(years, 'year') : `${plural(years, 'year')}, ${plural(rest, 'month')}`;
 };
+
+// When a notification arrived, the way you'd say it: "Today 08:00",
+// "Yesterday 21:15", or "03.12.2026 08:00" for anything older.
+// createdAt is "2026-12-03T08:00:00"; now is passed in for tests.
+export const formatWhen = (createdAt: string, now: Date): string => {
+  const [date, time] = createdAt.split('T');
+  const clock = time.slice(0, 5);
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+
+  if (date === toIsoDate(now)) return `Today ${clock}`;
+  if (date === toIsoDate(yesterday)) return `Yesterday ${clock}`;
+  return `${toFormDate(date)} ${clock}`;
+};

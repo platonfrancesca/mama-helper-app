@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { spacing, radius, fontSize, type ThemeColors } from '@/constants/theme';
+import { spacing, radius, fontSize, type ThemeColors, pressedOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Reminder } from '@/services/reminder-api';
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Icon } from '@/components/icon';
 
 import { formatReminderDay, formatReminderTime, formatRepeat } from '@/utils/reminder-format';
@@ -29,19 +29,14 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
       asChild
     >
       {/* Link's Slot drops function styles, so use a plain style here */}
-      <TouchableOpacity
+      <TouchableOpacity activeOpacity={pressedOpacity}
         // Link's Slot refuses style arrays, so merge them into one object
-        style={StyleSheet.flatten([
-          styles.card,
-          onToggleDone && styles.cardWithCheck,
-          done && styles.cardDone,
-        ])}
-        activeOpacity={0.7}
-      >
+        style={StyleSheet.flatten([styles.card, done && styles.cardDone])}
+        >
         {onToggleDone && (
-          // A Pressable inside the card takes the touch, so tapping the
+          // A touchable inside the card takes the touch, so tapping the
           // check doesn't also open Edit reminder
-          <Pressable
+          <TouchableOpacity activeOpacity={pressedOpacity}
             style={styles.check}
             onPress={onToggleDone}
             accessibilityRole="checkbox"
@@ -53,75 +48,82 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
               size={28}
               color={done ? colors.secondary : colors.muted}
             />
-          </Pressable>
+          </TouchableOpacity>
         )}
 
-        <Text style={styles.text}>
-          {showDay && `${formatReminderDay(reminder.time)} · `}
-          {formatReminderTime(reminder.time)}
-        </Text>
-
-        <Text style={[styles.title, done && styles.titleDone]}>
-          {reminder.title}
-        </Text>
-
-        <Text style={styles.text}>
-          {reminder.description}
-        </Text>
-
-        <Text style={styles.text}>
-          {reminder.child.name}
-        </Text>
-
-        {repeatText && (
-          <Text style={styles.text}>
-            {repeatText}
+        {/* Title first (what), then one muted line (when · who · how often) */}
+        <View style={styles.info}>
+          <Text style={[styles.title, done && styles.titleDone]}>
+            {reminder.title}
           </Text>
-        )}
+
+          <Text style={styles.meta}>
+            {[
+              showDay ? formatReminderDay(reminder.time) : null,
+              formatReminderTime(reminder.time),
+              reminder.child.name,
+              repeatText,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+
+          {!!reminder.description && (
+            // Long notes stay readable in full on Edit reminder
+            <Text style={styles.description} numberOfLines={2}>
+              {reminder.description}
+            </Text>
+          )}
+        </View>
       </TouchableOpacity>
     </Link>
   );
 }
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  // Same shape as the child cards: a row, content on the left
   card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: spacing.xl,
-    alignItems: 'center',
+    padding: spacing.lg,
     marginBottom: spacing.sm,
-  },
-  // Leave room on both sides so the centered text never runs under the check
-  cardWithCheck: {
-    paddingHorizontal: 60,
   },
   // Done cards step back: see-through, so what's left stands out
   cardDone: {
     opacity: 0.6,
   },
   check: {
-    position: 'absolute',
-    left: spacing.sm,
-    top: 0,
-    bottom: 0,
     width: 44, // 44pt tap target
+    height: 44,
+    marginVertical: -spacing.sm, // keep the card as short as the text needs
+    marginLeft: -spacing.sm, // icon lines up with the card's padding
     alignItems: 'center',
     justifyContent: 'center',
   },
-  titleDone: {
-    color: colors.muted,
-    textDecorationLine: 'line-through',
+  info: {
+    flex: 1, // take the rest of the row so long titles wrap
   },
   title: {
     fontSize: fontSize.cardTitle,
     fontWeight: '600',
     color: colors.primary,
   },
-  text: {
+  titleDone: {
+    color: colors.muted,
+    textDecorationLine: 'line-through',
+  },
+  meta: {
     fontSize: fontSize.caption,
     color: colors.muted,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    lineHeight: 21,
+    marginTop: spacing.xs,
+  },
+  description: {
+    fontSize: fontSize.caption,
+    color: colors.muted,
+    marginTop: spacing.xs,
+    lineHeight: 20,
   },
 });
