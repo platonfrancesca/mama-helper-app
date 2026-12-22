@@ -21,6 +21,8 @@ export const lightColors = {
   // Status
   danger: '#B3261E', // validation and connection errors
   accent: '#9A5B00', // unread badge, attention: amber so "new" doesn't read as an error (5.4:1 with white)
+  success: '#2B7A4B', // done ticks: a fresher green than the buttons (5.3:1 on white)
+  warning: '#B54708', // overdue / needs attention soon: orange, kept apart from the amber accent (5.4:1 on white)
 } as const;
 
 /** Same names, night values ("Softer night": dark grey-green instead of near-black). Contrast checked like the light set. */
@@ -38,6 +40,8 @@ export const darkColors: ThemeColors = {
 
   danger: '#FFA59B',
   accent: '#F0BC62', // amber, 9.4:1 with onPrimary text
+  success: '#7FD49A', // 7.2:1 on surface
+  warning: '#FFAD6B', // 7.0:1 on surface
 };
 
 // Every color set must have exactly the same names (TypeScript checks it)

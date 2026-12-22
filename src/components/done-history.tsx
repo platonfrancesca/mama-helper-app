@@ -39,7 +39,7 @@ export function DoneHistory({ reminder }: { reminder: Reminder }) {
             <Text style={[styles.label, h.day === today && styles.labelToday]}>{h.label}</Text>
             <View style={styles.mark}>
               {h.done ? (
-                <Icon name="checkDone" size={24} color={colors.secondary} />
+                <Icon name="checkDone" size={24} color={colors.success} />
               ) : h.due ? (
                 <Icon name="check" size={24} color={colors.muted} />
               ) : (

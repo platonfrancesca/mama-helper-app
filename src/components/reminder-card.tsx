@@ -47,7 +47,7 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
             <Icon
               name={done ? 'checkDone' : 'check'}
               size={28}
-              color={done ? colors.secondary : colors.muted}
+              color={done ? colors.success : colors.muted}
             />
           </TouchableOpacity>
         )}
