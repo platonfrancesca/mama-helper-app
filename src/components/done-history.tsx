@@ -55,6 +55,8 @@ export function DoneHistory({ reminder }: { reminder: Reminder }) {
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.lg,

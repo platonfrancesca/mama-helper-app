@@ -90,6 +90,8 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   // Same shape as the child cards: a row, content on the left
   card: {
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

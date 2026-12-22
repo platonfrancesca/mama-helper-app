@@ -399,6 +399,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '600',
   },
   emptyCard: {
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.xl,
@@ -406,6 +408,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: spacing.sm,
   },
   childCard: {
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,

@@ -187,6 +187,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.primary,
   },
   emptyCard: {
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.xl,

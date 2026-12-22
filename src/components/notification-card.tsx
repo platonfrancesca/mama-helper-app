@@ -69,6 +69,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: radius.lg,
   },
   card: {
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.lg,

@@ -14,6 +14,7 @@ export const lightColors = {
   // Neutrals
   background: '#F6F3EC', // warm cream page background
   surface: '#FFFFFF', // cards and inputs
+  cardBorder: '#FFFFFF', // same as surface: no visible border in light mode (cards already stand out on cream)
   onPrimary: '#FFFFFF', // text on colored buttons
   muted: '#635E55', // subtitles, secondary text, placeholders (6.4:1 on white)
 
@@ -31,6 +32,7 @@ export const darkColors: ThemeColors = {
 
   background: '#1E2621',
   surface: '#2A352D',
+  cardBorder: '#3F5044', // soft edge so cards stand out on the dark background
   onPrimary: '#10241A', // dark text on the light green button
   muted: '#C0BAAF',
 
