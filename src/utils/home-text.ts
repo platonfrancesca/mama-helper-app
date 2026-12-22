@@ -34,10 +34,13 @@ export const getTodaySummary = (items: TodayItem[], now: Date): string => {
       : `${left.length} of ${items.length} left`;
 
   const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const times = left.map((item) => item.time.slice(11, 16));
+  // Same rule as isOverdue: past its minute and not ticked
+  const overdue = times.filter((hhmm) => hhmm < nowHHMM).length;
   // Done reminders don't count as next
-  const next = left.map((item) => item.time.slice(11, 16)).find((hhmm) => hhmm >= nowHHMM);
+  const next = times.find((hhmm) => hhmm >= nowHHMM);
 
-  if (next) return `${count}, next at ${next}`;
-  // Times passed but not ticked: still left, just no "next"
-  return left.length === items.length ? `${count}, none left` : count;
+  return [count, overdue > 0 ? `${overdue} overdue` : null, next ? `next at ${next}` : null]
+    .filter(Boolean)
+    .join(', ');
 };

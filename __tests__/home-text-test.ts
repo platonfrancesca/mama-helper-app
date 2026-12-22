@@ -32,7 +32,7 @@ describe('getTodaySummary', () => {
   });
 
   it('shows the count and the next time', () => {
-    expect(getTodaySummary(items, at(9))).toBe('2 reminders today, next at 10:30');
+    expect(getTodaySummary(items, at(7, 30))).toBe('2 reminders today, next at 08:00');
   });
 
   it('uses singular for one reminder', () => {
@@ -40,21 +40,30 @@ describe('getTodaySummary', () => {
   });
 
   it('counts a reminder at the current minute as next', () => {
-    expect(getTodaySummary(items, at(10, 30))).toBe('2 reminders today, next at 10:30');
+    expect(getTodaySummary(items, at(10, 30))).toBe('2 reminders today, 1 overdue, next at 10:30');
   });
 
-  it('says none left when all times have passed', () => {
-    expect(getTodaySummary(items, at(20))).toBe('2 reminders today, none left');
+  it('counts overdue reminders when all times have passed', () => {
+    expect(getTodaySummary(items, at(20))).toBe('2 reminders today, 2 overdue');
   });
 
   it('counts what is left and skips done reminders for next', () => {
     const day = [item('08:00'), item('10:30', true), item('12:00')];
-    expect(getTodaySummary(day, at(9))).toBe('2 of 3 left, next at 12:00');
+    expect(getTodaySummary(day, at(9))).toBe('2 of 3 left, 1 overdue, next at 12:00');
   });
 
-  it('shows what is left without a next time when their times have passed', () => {
+  it('shows what is left as overdue when its time has passed', () => {
     const day = [item('08:00', true), item('10:30'), item('12:00', true)];
-    expect(getTodaySummary(day, at(20))).toBe('1 of 3 left');
+    expect(getTodaySummary(day, at(20))).toBe('1 of 3 left, 1 overdue');
+  });
+
+  it('shows overdue and the next time together', () => {
+    expect(getTodaySummary(items, at(9))).toBe('2 reminders today, 1 overdue, next at 10:30');
+  });
+
+  it('does not count a done reminder as overdue', () => {
+    const day = [item('08:00', true), item('10:30')];
+    expect(getTodaySummary(day, at(9))).toBe('1 of 2 left, next at 10:30');
   });
 
   it('says all done when every reminder is ticked', () => {
