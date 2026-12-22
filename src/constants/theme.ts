@@ -19,7 +19,7 @@ export const lightColors = {
 
   // Status
   danger: '#B3261E', // validation and connection errors
-  accent: '#B4462A', // unread badge, attention
+  accent: '#9A5B00', // unread badge, attention: amber so "new" doesn't read as an error (5.4:1 with white)
 } as const;
 
 /** Same names, night values ("Softer night": dark grey-green instead of near-black). Contrast checked like the light set. */
@@ -35,7 +35,7 @@ export const darkColors: ThemeColors = {
   muted: '#C0BAAF',
 
   danger: '#FFA59B',
-  accent: '#F5B094',
+  accent: '#F0BC62', // amber, 9.4:1 with onPrimary text
 };
 
 // Every color set must have exactly the same names (TypeScript checks it)
