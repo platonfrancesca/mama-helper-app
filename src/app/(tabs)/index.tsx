@@ -29,7 +29,7 @@ import {
 } from '@/services/appearance-setting';
 import { getUnreadCount } from '@/services/notification-api';
 import type { Reminder } from '@/services/reminder-api';
-import { isDoneOn, occursOn } from '@/utils/reminder-done';
+import { isDoneOn, isOverdue, occursOn } from '@/utils/reminder-done';
 import { childColor } from '@/utils/child-color';
 import { formatAge, toIsoDate } from '@/utils/dates';
 import { formatLongDate, getGreeting, getTodaySummary } from '@/utils/home-text';
@@ -282,6 +282,7 @@ export default function HomeScreen() {
                 reminder={reminder}
                 done={isDoneOn(reminder, today)}
                 onToggleDone={() => onToggleDone(reminder)}
+                overdue={isOverdue(reminder, now)}
               />
             ))
           )}

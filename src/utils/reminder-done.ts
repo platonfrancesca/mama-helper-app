@@ -57,3 +57,19 @@ export const getDoneHistory = (reminder: Reminder, today: string): HistoryDay[] 
     };
   });
 };
+
+// "08:05" from a Date, in local time
+const hoursAndMinutes = (date: Date): string =>
+  `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+/**
+ * Is today's occurrence of the reminder past its time and still not ticked?
+ * Compares only the time of day ("HH:mm"): for repeating reminders `time`
+ * may already point at tomorrow, but its time of day is still today's.
+ * A reminder is overdue from the minute after its time (08:00 is due at 08:00).
+ */
+export const isOverdue = (reminder: Reminder, now: Date): boolean => {
+  const today = toIsoDate(now);
+  if (!occursOn(reminder, today) || isDoneOn(reminder, today)) return false;
+  return reminder.time.slice(11, 16) < hoursAndMinutes(now);
+};

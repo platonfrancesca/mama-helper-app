@@ -16,10 +16,12 @@ type ReminderCardProps = {
   // Today cards get a check button; Upcoming cards leave these out
   done?: boolean;
   onToggleDone?: () => void;
+  // Today's time has passed and it isn't ticked: say so in the warning color
+  overdue?: boolean;
 };
 
 // Tapping the card opens Edit reminder
-export function ReminderCard({ reminder, showDay = false, done = false, onToggleDone }: ReminderCardProps) {
+export function ReminderCard({ reminder, showDay = false, done = false, onToggleDone, overdue = false }: ReminderCardProps) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const repeatText = formatRepeat(reminder);
@@ -64,6 +66,8 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
               style={[styles.childDot, { backgroundColor: childColor(reminder.child.id, isDark).dot }]}
             />
             <Text style={styles.meta}>
+            {/* A word, not only a color, so it also reads right for color-blind users and VoiceOver */}
+            {overdue && <Text style={styles.overdue}>Overdue · </Text>}
             {[
               showDay ? formatReminderDay(reminder.time) : null,
               formatReminderTime(reminder.time),
@@ -134,6 +138,10 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
+  },
+  overdue: {
+    color: colors.warning,
+    fontWeight: '600',
   },
   meta: {
     flexShrink: 1,
