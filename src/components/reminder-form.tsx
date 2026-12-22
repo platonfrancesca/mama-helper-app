@@ -76,9 +76,12 @@ export function ReminderForm({
 
     const [title, setTitle] = useState(initialReminder?.title ?? '');
     const [description, setDescription] = useState(initialReminder?.description ?? '');
-    const [selectedChildId, setSelectedChildId] = useState<number | null>(
+    const [chosenChildId, setSelectedChildId] = useState<number | null>(
         initialReminder?.child.id ?? null
     );
+    // With only one child there is nothing to choose: it is selected by default.
+    const selectedChildId =
+        chosenChildId ?? (children.length === 1 ? children[0].id : null);
     const [error, setError] = useState('');
 
     const [selectedDate, setSelectedDate] = useState(initialTime);
