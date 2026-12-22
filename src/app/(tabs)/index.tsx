@@ -30,6 +30,7 @@ import {
 import { getUnreadCount } from '@/services/notification-api';
 import type { Reminder } from '@/services/reminder-api';
 import { isDoneOn, occursOn } from '@/utils/reminder-done';
+import { childColor } from '@/utils/child-color';
 import { formatAge, toIsoDate } from '@/utils/dates';
 import { formatLongDate, getGreeting, getTodaySummary } from '@/utils/home-text';
 
@@ -48,7 +49,7 @@ export default function HomeScreen() {
     toggleDone,
   } = useReminders();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   // Rebuild the styles only when the colors change (light <-> dark)
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const now = new Date();
@@ -235,8 +236,10 @@ export default function HomeScreen() {
               >
                 {/* Plain style: Link's Slot drops function styles */}
                 <TouchableOpacity activeOpacity={pressedOpacity} style={styles.childCard} >
-                  <View style={styles.avatar}>
-                    <Text style={styles.avatarText}>{child.name.charAt(0).toUpperCase()}</Text>
+                  <View style={[styles.avatar, { backgroundColor: childColor(child.id, isDark).tint }]}>
+                    <Text style={[styles.avatarText, { color: childColor(child.id, isDark).onTint }]}>
+                      {child.name.charAt(0).toUpperCase()}
+                    </Text>
                   </View>
                   <View style={styles.childInfo}>
                     <Text style={styles.cardTitle}>{child.name}</Text>

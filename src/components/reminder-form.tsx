@@ -9,6 +9,7 @@ import type {
     Reminder,
     RepeatPattern
 } from '@/services/reminder-api';
+import { childColor } from '@/utils/child-color';
 import { fromIsoDate, toIsoDate } from '@/utils/dates';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useMemo, useState } from 'react';
@@ -67,7 +68,7 @@ export function ReminderForm({
     onSubmit,
     children: footer,
 }: ReminderFormProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
     const { children } = useChildren();
 
@@ -216,11 +217,23 @@ export function ReminderForm({
                         key={child.id}
                         style={[
                             styles.childOption,
-                            selectedChildId === child.id && styles.selectedChild,
+                            selectedChildId === child.id && [
+                                styles.selectedChild,
+                                // The selected child shows in their own color
+                                {
+                                    backgroundColor: childColor(child.id, isDark).tint,
+                                    borderColor: childColor(child.id, isDark).dot,
+                                },
+                            ],
                         ]}
                         onPress={() => setSelectedChildId(child.id)}
                     >
-                        <Text style={styles.childText}>
+                        <Text
+                            style={[
+                                styles.childText,
+                                selectedChildId === child.id && { color: childColor(child.id, isDark).onTint },
+                            ]}
+                        >
                             {child.name}
                         </Text>
                     </TouchableOpacity>

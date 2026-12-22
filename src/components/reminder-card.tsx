@@ -6,6 +6,7 @@ import { Link } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Icon } from '@/components/icon';
 
+import { childColor } from '@/utils/child-color';
 import { formatReminderDay, formatReminderTime, formatRepeat } from '@/utils/reminder-format';
 
 type ReminderCardProps = {
@@ -19,7 +20,7 @@ type ReminderCardProps = {
 
 // Tapping the card opens Edit reminder
 export function ReminderCard({ reminder, showDay = false, done = false, onToggleDone }: ReminderCardProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const repeatText = formatRepeat(reminder);
 
@@ -57,7 +58,12 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
             {reminder.title}
           </Text>
 
-          <Text style={styles.meta}>
+          <View style={styles.metaRow}>
+            {/* Small dot in the child's own color, so it's clear at a glance who this is for */}
+            <View
+              style={[styles.childDot, { backgroundColor: childColor(reminder.child.id, isDark).dot }]}
+            />
+            <Text style={styles.meta}>
             {[
               showDay ? formatReminderDay(reminder.time) : null,
               formatReminderTime(reminder.time),
@@ -66,7 +72,8 @@ export function ReminderCard({ reminder, showDay = false, done = false, onToggle
             ]
               .filter(Boolean)
               .join(' · ')}
-          </Text>
+            </Text>
+          </View>
 
           {!!reminder.description && (
             // Long notes stay readable in full on Edit reminder
@@ -115,10 +122,21 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.muted,
     textDecorationLine: 'line-through',
   },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  childDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
   meta: {
+    flexShrink: 1,
     fontSize: fontSize.caption,
     color: colors.muted,
-    marginTop: spacing.xs,
   },
   description: {
     fontSize: fontSize.caption,

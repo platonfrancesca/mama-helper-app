@@ -73,3 +73,29 @@ export const fontSize = {
 
 /** How see-through anything tappable gets while a finger is on it: one value, so every button feels the same. */
 export const pressedOpacity = 0.7;
+
+/**
+ * One soft color per child, so a parent can tell at a glance who something is for.
+ * tint: avatar / selected background; onTint: text on tint; dot: small marker on cards.
+ * Contrast: onTint on tint is 7:1 or more; dot is 4:1 or more against surface.
+ * Light and dark lists must stay in the same order (same index = same child).
+ */
+export type ChildColor = { tint: string; onTint: string; dot: string };
+
+export const lightChildColors: readonly ChildColor[] = [
+  { tint: '#DDE8DA', onTint: '#2F4D36', dot: '#4F7A58' }, // sage
+  { tint: '#DCE7F2', onTint: '#244766', dot: '#4A78A3' }, // sky
+  { tint: '#E7E0F0', onTint: '#4A3866', dot: '#7A63A3' }, // lavender
+  { tint: '#F6E1D6', onTint: '#6B3520', dot: '#B9653F' }, // peach
+  { tint: '#F3DDE3', onTint: '#6B2A3D', dot: '#B05873' }, // rose
+  { tint: '#F1E6C8', onTint: '#5C4500', dot: '#9A7A1C' }, // mustard
+];
+
+export const darkChildColors: readonly ChildColor[] = [
+  { tint: '#36493B', onTint: '#E0F0DE', dot: '#8FC29A' }, // sage
+  { tint: '#2F4357', onTint: '#DDEBF8', dot: '#8DB8E0' }, // sky
+  { tint: '#43395A', onTint: '#ECE4F8', dot: '#B7A3DD' }, // lavender
+  { tint: '#56392C', onTint: '#FBE6DA', dot: '#E9A17E' }, // peach
+  { tint: '#553340', onTint: '#F9E0E7', dot: '#E59AB0' }, // rose
+  { tint: '#4F4528', onTint: '#F6EBCB', dot: '#D9BC62' }, // mustard
+];
